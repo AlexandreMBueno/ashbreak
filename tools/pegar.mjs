@@ -1,0 +1,51 @@
+// node tools/pegar.mjs → assets/pegadas.json: posição da palma e dobra de cada dedo encostando na arma
+import * as THREE from 'three';import fs from 'node:fs';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
+globalThis.localStorage={getItem:()=>null,setItem(){}};
+const {weaponGeo,WEAPONS}=await import('../src/weapons.js'),{FINGERS,fingerBase}=await import('../src/corpo.js');
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),X=V(1,0,0),Z=V(0,0,1),G=.0018;
+// eixo da mão a partir da direção dos dedos (f) e do lado para onde a palma olha (n)
+const frame=(f,n,s)=>{f=f.clone().normalize();n=n.clone().addScaledVector(f,-n.dot(f)).normalize();const x=n.clone().multiplyScalar(-s),y=f.clone().negate(),z=V().crossVectors(x,y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))};
+const tilt=(f,n,t)=>{const q=new THREE.Quaternion().setFromAxisAngle(X,t);return[f.applyQuaternion(q),n.applyQuaternion(q)]};
+const punho=(s,yaw,t)=>tilt(V(s*Math.sin(yaw),0,-Math.cos(yaw)),V(-s*Math.cos(yaw),0,-Math.sin(yaw)),t); // abraça um cabo vertical
+const calha=(roll,yaw)=>{const n=V(Math.sin(roll),Math.cos(roll),0),f=V(Math.cos(roll),-Math.sin(roll),0).applyAxisAngle(n,yaw);return[f,n]}; // palma por baixo do guarda-mão
+const tris=(id,groups,c,R=.17)=>{const{parts}=weaponGeo(id),T=[];for(const g of groups)for(const s in parts[g]||{}){const p=parts[g][s].attributes.position;for(let i=0;i<p.count;i+=3){const a=V().fromBufferAttribute(p,i),b=V().fromBufferAttribute(p,i+1),d=V().fromBufferAttribute(p,i+2);const t=new THREE.Triangle(a,b,d),q=t.closestPointToPoint(c,V());if(q.distanceTo(c)<R&&t.getArea()>1e-9)T.push(t)}}return T};
+const tmp=V();
+function dist(T,caps,p){let d=1;for(const t of T){t.closestPointToPoint(p,tmp);const e=tmp.distanceTo(p);if(e<d)d=e}for(const[a,b,r]of caps){const ab=tmp.copy(b).sub(a),t=THREE.MathUtils.clamp(V().copy(p).sub(a).dot(ab)/ab.lengthSq(),0,1),e=p.distanceTo(V().copy(a).addScaledVector(ab,t))-r;if(e<d)d=e}return d}
+// falanges de um dedo com as dobras dadas, em coordenadas da arma
+export function chain(i,s,wp,wq,[a,b,c,ab=0]){const base=fingerBase(i,s),l=FINGERS[i][3],r=FINGERS[i][4],q=wq.clone().multiply(base.q).multiply(new THREE.Quaternion().setFromAxisAngle(Z,ab*s)),p=base.pos.applyQuaternion(wq).add(wp),out=[];for(const[j,fl]of[a,b,c].entries()){q.multiply(new THREE.Quaternion().setFromAxisAngle(X,fl));const e=p.clone().add(V(0,-l[j],0).applyQuaternion(q));out.push({a:p.clone(),b:e,r:(r[j]+r[j+1])/2+G,pad:V(0,-l[j]*.55,-r[j+1]-G).applyQuaternion(q).add(p),n:V(0,0,-1).applyQuaternion(q)});p.copy(e)}return out}
+const seg=(T,C,k,from=0)=>{let m=1;for(const t of k.b.distanceTo(k.a)>.035?[.2,.45,.7,.95]:[.3,.65,.95]){if(t<from)continue;m=Math.min(m,dist(T,C,V().lerpVectors(k.a,k.b,t))-k.r)}return m};
+function close(T,C,i,s,wp,wq,ab=0,lim=[1.45,1.75,1.15]){const st=.035,tol=.0004,F=[i?-.3:-.25,i?.22:.1,i?.12:.08,ab];const hit=j=>chain(i,s,wp,wq,F).slice(j).some((k,n)=>seg(T,C,k,i&&!j&&!n?.35:0)<tol);
+ if(hit(0)&&i){F[1]=.05;F[2]=0}for(let j=0;j<3;j++){while(F[j]<lim[j]){F[j]+=st;if(hit(j)){F[j]-=st*.5;break}}}return F}
+function solve(id,o){const s=o.s,T=tris(id,o.g,o.c),C=o.caps||[],[f,n]=o.fn,q=frame(f,n,s),ref=V(-.0135*s,-.068,0),palm=[];for(const y of[-.035,-.055,-.075,-.092])for(const z of[-.03,-.01,.012,.03])palm.push(V(s*(-.0125-G-(z<0&&y>-.06?.006:0)),y,z));
+ const nn=n.clone().normalize(),wp=o.c.clone().sub(ref.applyQuaternion(q)).addScaledVector(nn,-.075);let k=0;for(;k<200;k++){let m=1;for(const p of palm){const w=p.clone().applyQuaternion(q).add(wp);m=Math.min(m,dist(T,C,w))}if(m<.0012)break;if(k>198){if(!o.mudo)console.log('  sem contato da palma',id,o.nome);break}wp.addScaledVector(nn,Math.max(.0004,m*.6))}
+ const F=[];for(let i=1;i<5;i++)F[i]=close(T,C,i,s,wp,q);
+ if(o.gat){let best=null,bs=1e9;for(let a=-.3;a<1.3;a+=.1)for(let b=.1;b<1.6;b+=.1)for(let ab=-.4;ab<.41;ab+=.1){const ch=chain(1,s,wp,q,[a,b,b*.55,ab]),e=ch[2].pad.distanceTo(o.gat);if(e>.03)continue;let pen=0;for(const k of ch.slice(0,2))pen+=Math.max(0,-seg(T,C,k,.3));const sc=e+pen*3+Math.abs(ab)*.002;if(sc<bs){bs=sc;best=[a,b,b*.55,ab];o.pen=pen}}if(best)F[1]=best;o.err=best?chain(1,s,wp,q,best)[2].pad.distanceTo(o.gat):1}
+ // polegar: tenta várias aberturas e fica com a que apoia a ponta sem atravessar
+ let best=null,bs=1e9;const cp=[...C];for(let i=1;i<5;i++)for(const k of chain(i,s,wp,q,F[i]))cp.push([k.a,k.b,k.r]);for(let ab=-1;ab<1.01;ab+=.1){const t=close(T,cp,0,s,wp,q,ab,[.75,.8,.95]),ch=chain(0,s,wp,q,t),d=seg(T,[],ch[2]),pen=Math.max(0,-Math.min(seg(T,cp,ch[1]),seg(T,cp,ch[2])));const sc=Math.max(0,d)*3+pen*40+Math.abs(ab-.1)*.006+Math.max(0,t[1]-.55)*.02;if(sc<bs){bs=sc;best=t}}F[0]=best;
+ const gap=[];for(let i=0;i<5;i++){const ch=chain(i,s,wp,q,F[i]);gap.push(Math.min(...ch.map(k=>seg(T,C,k)))*1000)}
+ o.gaps=gap;if(!o.mudo)console.log(id.padEnd(7),o.nome.padEnd(6),'folga mm dedos',gap.map(g=>g.toFixed(1)).join(' '),o.gat?'gatilho '+(o.err*1000).toFixed(1)+'mm':'');
+ return{s,p:wp.toArray().map(v=>+v.toFixed(5)),q:q.toArray().map(v=>+v.toFixed(5)),f:F.map(a=>a.map(v=>+v.toFixed(3)))}}
+// punho: procura giro, recuo e altura em que o indicador alcança o gatilho e os outros dedos fecham no cabo
+// (--procura refaz a varredura inteira; sem isso usa os valores já achados em ACHADO)
+const ACHADO={jequi:[.1,.004,-.006,.18],sagui:[.55,.004,.004,.03],trovao:[-.05,-.006,-.006,.03],garoa:[-.05,.004,.014,-.12],vespa:[.25,.004,-.006,.18],kova:[.1,-.006,.004,.03],brasa:[.4,-.006,.004,-.12]},TUDO=process.argv.includes('--procura');
+function melhor(id,o){let best=null,bs=1e9,bo;const A=ACHADO[id],v=(i,l)=>TUDO?l:[A[i]];for(const yaw of v(0,[-.05,.1,.25,.4,.55]))for(const dz of v(1,[-.006,.004,.014,.024]))for(const dy of v(2,[-.006,.004,.014]))for(const t of v(3,[-.12,.03,.18,.33])){const c={nome:'punho',s:1,g:['main','tampa'],...o,c:o.c.clone().add(V(0,dy,dz)),fn:punho(1,yaw,t),mudo:1};const r=solve(id,c);let sc=(c.err??1)*2.2+(c.pen||0)*3;c.gaps.forEach((g,i)=>{if(i>1)sc+=Math.max(0,Math.abs(g)-.8)*.0018;if(!i)sc+=Math.max(0,-g-.8)*.0012+Math.max(0,g-4)*.0006});if(sc<bs){bs=sc;best=r;bo={yaw,dz,dy,t,err:c.err,pen:c.pen,g:c.gaps}}}
+ console.log(id.padEnd(7),'punho  gatilho',(bo.err*1000).toFixed(1)+'mm','atravessa',(bo.pen*1000).toFixed(1)+'mm','folgas',bo.g.map(g=>g.toFixed(1)).join(' '),'giro',bo.yaw,'recuo',bo.dz,'altura',bo.dy,'incl',bo.t);return best}
+// apoio em peça vertical (carregador, punho dianteiro): giro e recuo em que nenhum dedo atravessa
+function firme(id,o){let best=null,bs=1e9,bo;for(const yaw of[.15,.35,.55,.75,.95])for(const dz of[-.012,0,.012,.024])for(const dt of[-.15,0,.15]){const c={...o,c:o.c.clone().add(V(0,0,dz)),fn:punho(-1,yaw,o.incl+dt),mudo:1},r=solve(id,c);let sc=Math.abs(yaw-.55)*.4+Math.abs(dz)*8;c.gaps.forEach((g,i)=>{sc+=Math.max(0,-g-.8)*(i?1:.6)+Math.max(0,g-(i?.8:6))*.3});if(sc<bs){bs=sc;best=r;bo={yaw,dz,dt,g:c.gaps}}}console.log(id.padEnd(7),o.nome,'folgas',bo.g.map(g=>g.toFixed(1)).join(' '),'giro',bo.yaw,'recuo',bo.dz,'incl',bo.dt);return best}
+// mão que engancha uma peça pequena com indicador e médio
+function hook(o){const s=o.s,[f,n]=o.fn,q=frame(f,n,s),F=o.f,o0=V(0,0,0),a=chain(1,s,o0,q,F[1])[2].pad,b=chain(2,s,o0,q,F[2])[2].pad;return{s,p:o.c.clone().sub(a.add(b).multiplyScalar(.5)).toArray().map(v=>+v.toFixed(5)),q:q.toArray().map(v=>+v.toFixed(5)),f:F}}
+const GANCHO=[[.2,.35,.3,.1],[.55,1.15,.6,0],[.55,1.2,.65,0],[.7,1.25,.7,0],[.8,1.3,.7,0]],PLANA=[[.0,.15,.1,-.2],[.12,.2,.12,0],[.12,.22,.14,0],[.2,.3,.2,0],[.28,.35,.2,0]];
+const A=(yaw=.5,t=.36)=>punho(1,yaw,t),M=['main','tampa','bolt','alca'],H=s=>[V(-.38*s,-.12,-.92),V(-.55*s,-.83,0)];
+const CFG={
+ brasa:{R:{c:V(0,-.077,.056),fn:A(),gat:V(.002,-.054,-.006)},L:{c:V(0,-.004,-.25),fn:calha(.42,.62)},mag:{c:V(0,-.135,-.115),incl:-.12},ferro:{plana:1,s:-1,c:V(-.0195,-.006,-.022),fn:[V(.5,.42,-.75),V(.86,-.1,.5)]}},
+ kova:{R:{c:V(0,-.07,.068),fn:A(.5,.36),gat:V(.002,-.038,-.011)},L:{c:V(0,-.02,-.255),fn:calha(.42,.62)},mag:{c:V(0,-.135,-.152),incl:-.42},ferro:{s:1,c:V(.036,.022,-.036),fn:H(1)}},
+ vespa:{R:{c:V(0,-.064,.056),fn:A(),gat:V(.002,-.041,-.007)},L:{c:V(0,-.054,-.166),incl:.02},mag:{c:V(0,-.155,-.074),incl:0},ferro:{s:-1,c:V(-.034,.034,-.126),fn:H(-1)}},
+ trovao:{R:{c:V(0,-.068,.087),fn:A(.5,.32),gat:V(.002,-.045,.02)},L:{c:V(0,-.012,-.3),fn:calha(.42,.55),g:['bolt']},mag:{c:V(0,-.058,-.03),pinca:1}},
+ garoa:{R:{c:V(0,-.074,.078),fn:A(.5,.3),gat:V(.002,-.052,.01)},L:{c:V(0,-.03,-.205),fn:calha(.42,.62)},mag:{c:V(0,-.075,-.055),fn:calha(.5,.9)},ferro:{s:1,c:V(.06,.006,.084),fn:H(1)}},
+ jequi:{R:{c:V(0,-.089,.086),fn:A(),gat:V(.002,-.066,.023)},L:{c:V(0,-.03,-.27),fn:calha(.42,.5)},mag:{c:V(-.012,-.11,-.075),fn:calha(.25,.7)},ferro:{s:1,c:V(.044,.016,.004),fn:H(1)},tampa:{plana:1,s:-1,c:V(-.012,.066,-.13),fn:[V(.55,-.35,-.6),V(.1,-.95,.1)]}},
+ sagui:{R:{c:V(0,-.052,.026),fn:A(.42,.26),gat:V(.002,-.024,-.028)},L:{duas:1,c:V(-.004,-.066,.012),fn:punho(-1,.62,.3)},mag:{c:V(0,-.105,.036),incl:.24},ferro:{s:-1,c:V(0,.012,.036),fn:[V(.86,-.1,-.42),V(.12,-.96,0)],g:['bolt'],pega:1}}};
+if(isMainThread){const out={};await Promise.all(Object.keys(CFG).map(id=>new Promise((ok,no)=>new Worker(new URL(import.meta.url),{workerData:id}).on('message',r=>{out[id]=r}).on('error',no).on('exit',ok))));fs.writeFileSync(new URL('../assets/pegadas.json',import.meta.url),JSON.stringify(Object.fromEntries(Object.keys(CFG).map(k=>[k,out[k]]))))}
+else{const id=workerData,c=CFG[id],r={};r.R=melhor(id,c.R);let caps=[];if(c.L.duas){const wp=V(...r.R.p),wq=new THREE.Quaternion(...r.R.q);for(let i=0;i<5;i++)for(const k of chain(i,1,wp,wq,r.R.f[i]))caps.push([k.a,k.b,k.r]);for(const z of[-.024,0,.024])caps.push([V(.001,-.02,z).applyQuaternion(wq).add(wp),V(.001,-.085,z).applyQuaternion(wq).add(wp),.0135])}r.L=(c.L.incl!==undefined?firme:solve)(id,{nome:'apoio',s:-1,g:M,caps,...c.L});
+ if(c.mag.pinca)r.mag=hook({s:-1,c:c.mag.c,fn:[V(.5,.55,-.65),V(.55,.5,.75)],f:[[.35,.5,.45,.25],[.75,.75,.4,0],[.8,.8,.45,0],[1,1,.6,0],[1.1,1.1,.6,0]]});else r.mag=(c.mag.incl!==undefined?firme:solve)(id,{nome:'carreg',s:-1,g:['mag'],...c.mag});
+ for(const k of['ferro','tampa'])if(c[k])r[k]=c[k].pega?solve(id,{nome:k,...c[k]}):hook({f:c[k].plana?PLANA:GANCHO,...c[k]});
+parentPort.postMessage(r)}

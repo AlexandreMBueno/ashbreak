@@ -23,11 +23,11 @@ export class Audio{
  fx(k,pos,vol=1,delay=0,wet=.25,ref){if(!this.ok||!this.bank||pos&&this.dist3(pos)>60)return;this.play(pick(this.bank.f[k]),this.out(pos,vol,wet,ref),this.ctx.currentTime+delay,rnd(.94,1.06))}
  nz(o,t,dur,type,f0,f1,vol,q=.8){const c=this.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(o);s.start(t,rnd(1.5));s.stop(t+dur+.02)}
  tn(o,t,dur,type,f0,f1,vol,at=.001){if(!this.ok)return;const c=this.ctx,s=c.createOscillator(),g=c.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);if(f1!==f0)s.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(g);g.connect(o);s.start(t);s.stop(t+dur+.03)}
- shot(k,pos){if(!this.ok||!this.bank)return;const r=rnd(.96,1.04);if(!pos){this.play(pick(this.bank.g[k]),this.out(null,k==='smg'||k==='pistol'?.62:.78,.12),0,r);if(k==='shotgun')this.fx('pump',null,.42,.3);if(k==='sniper'){this.fx('boltback',null,.42,.5);this.fx('boltfwd',null,.45,.85)}return}
+ shot(k,pos){if(!this.ok||!this.bank)return;const r=rnd(.96,1.04);if(!pos){this.play(pick(this.bank.g[k]),this.out(null,k==='smg'||k==='pistol'?.62:.78,.12),0,r);return}
   const d=this.dist3(pos),n=clamp(1.15-d/34,0,1),f=1-n*.75;if(n>.02)this.play(pick(this.bank.g[k]),this.out(pos,1.25*n,.3,7),0,r);if(f>.3)this.play(this.bank.gf[k][0],this.out(pos,1.5*f,.5,12),this.ctx.currentTime+Math.min(.12,d/343),r)}
  click(t,f,v=.3,pos){this.fx(f>2400?'dry':'magin',pos,v)}
  dry(){this.fx('dry',null,.5)}casing(p){this.fx('casing',p,.3,rnd(.32,.45),.1,2)}
- reload(d,shell){if(shell){this.fx('shell',null,.55,.14);return}this.fx('magout',null,.5,d*.13);this.fx('magin',null,.65,d*.52);this.fx('boltback',null,.5,d*.77);this.fx('boltfwd',null,.6,d*.87)}
+ peca(k,pos){this.fx(k,pos,pos?.35:{magout:.5,magin:.65,boltback:.5,boltfwd:.6,shell:.55,pump:.5}[k]||.5)}
  step(pos,mat,vol=1){this.fx(FLOOR(mat),pos,vol*(pos?.8:.22),0,.12,4)}
  impact(p,mat){if(this.ok&&this.dist3(p)<28)this.fx('hit_'+FLOOR(mat),p,.5,.01,.25,3)}
  hit(head,kill){if(!this.ok)return;const t=this.ctx.currentTime,o=this.uiB;this.fx('corpo',null,head?.65:.45);this.nz(o,t,.03,'bandpass',head?4200:2600,head?3000:1700,.7,3);if(kill){this.nz(o,t+.06,.05,'bandpass',1500,900,.9,4);this.tn(o,t+.06,.32,'sine',92,46,.6)}}

@@ -138,14 +138,24 @@ export class World{
   const p=a.pos,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))/.28));dx/=n;dy/=n;dz/=n;let was=a.grounded,blocked=false;
   for(let i=0;i<n;i++){
    for(const ax of['x','z']){const d=ax==='x'?dx:dz;if(!d)continue;const o=p[ax];p[ax]+=d;if(this.hit(p.x,p.y,p.z,a.h)){const t=this.topIn(p.x,p.y,p.z,a.h);if((was||dy<=0)&&t-p.y<=.56&&!this.hit(p.x,t+.002,p.z,a.h)){a.step=(a.step||0)+t+.002-p.y;p.y=t+.002}else{p[ax]=o;blocked=true}}}
-   p.y+=dy;const b=this.hit(p.x,p.y,p.z,a.h);if(b){if(dy<=0){p.y=this.topIn(p.x,p.y,p.z,.6)>-1e8?this.topIn(p.x,p.y,p.z,.6)+.002:p.y-dy;a.grounded=true}else{p.y-=dy}a.vel.y=0;dy=0}else if(dy<0)a.grounded=false}
+   p.y+=dy;const b=this.hit(p.x,p.y,p.z,a.h);if(b){if(dy<=0){const t=this.topIn(p.x,p.y,p.z,.6);if(t-p.y>.6){// invadiu uma caixa pelo lado: sai pelo lado, nunca para cima
+     p.y-=dy;const c=this.hit(p.x,p.y,p.z,a.h);if(c){const e=[[p.x+.352-c.x0,'x',-1],[c.x1-p.x+.352,'x',1],[p.z+.352-c.z0,'z',-1],[c.z1-p.z+.352,'z',1]].sort((u,v)=>u[0]-v[0]);for(const[k,ax,sg]of e){const o=p[ax];p[ax]+=sg*k;if(!this.hit(p.x,p.y,p.z,a.h))break;p[ax]=o}}}else p.y=t>-1e8?t+.002:p.y-dy;a.grounded=true}else{p.y-=dy}a.vel.y=0;dy=0}else if(dy<0)a.grounded=false}
   if(dy>0)a.grounded=false;
   if(was&&!a.grounded&&a.vel.y<=0){for(let s=.08;s<=.56;s+=.08)if(this.hit(p.x,p.y-s,p.z,a.h)){const t=this.topIn(p.x,p.y-s,p.z,.6);if(t<=p.y){a.step=(a.step||0)+t+.002-p.y;p.y=t+.002;a.grounded=true;a.vel.y=0}break}}
   return blocked}
- // procura uma beirada na direção (dx,dz): devolve onde subir ou, se for fina, onde pular por cima
- ledge(p,dx,dz,maxH=1.9,minH=.6){for(const d of[.48,.72]){const x=p.x+dx*d,z=p.z+dz*d;let top=-1e9;for(const b of this.boxes)if(x+.14>b.x0&&x-.14<b.x1&&z+.14>b.z0&&z-.14<b.z1&&b.y1>p.y+minH&&b.y1<=p.y+maxH&&b.y0<p.y+maxH&&b.y1>top)top=b.y1;if(top<-1e8)continue;const dh=top-p.y,ex=p.x+dx*(d+.3),ez=p.z+dz*(d+.3);if(this.hit(p.x,p.y+.5,p.z,dh+.75,.24))continue;
-   if(dh<1.35){const ox=p.x+dx*(d+1.05),oz=p.z+dz*(d+1.05);if(!this.hit(ex,top+.02,ez,1.15,.28)&&!this.hit(ox,p.y+.06,oz,1.7,.34))return{x:ox,y:p.y+.02,z:oz,top,dh,over:true}}
-   if(!this.hit(ex,top+.02,ez,1.2,.33))return{x:ex,y:top+.02,z:ez,top,dh,over:false,low:this.hit(ex,top+.02,ez,1.8,.33)!==null}}return null}
+ // topo mais alto abaixo de y numa área de raio r
+ chao(x,z,y,r=.3){let t=-1e9;for(const b of this.boxes)if(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1&&b.y1<=y&&b.y1>t)t=b.y1;return t}
+ /* procura uma beirada na direção (dx,dz). Fina (mureta, peitoril de janela): passa por cima e desce do outro lado.
+    Larga (caixote, carro, laje): sobe e fica em pé, ou agachado se o teto for baixo. hx,hy,hz: onde a mão apoia */
+ ledge(p,dx,dz,maxH=2.1,minH=.58){const tops=new Set(),nx=-dz,nz=dx;
+  for(const d of[.44,.62,.8,1.02]){tops.clear();const x=p.x+dx*d,z=p.z+dz*d;for(const b of this.boxes)if(x+.12>b.x0&&x-.12<b.x1&&z+.12>b.z0&&z-.12<b.z1&&b.y1>p.y+minH&&b.y1<=p.y+maxH&&b.y0<p.y+maxH)tops.add(b.y1);
+   for(const top of[...tops].sort((a,b)=>a-b)){const dh=top-p.y;if(this.hit(p.x,p.y+.5,p.z,dh+.7,.2))continue;let e=.12;while(e<d&&!this.hit(p.x+dx*e,top-.06,p.z+dz*e,.04,.015))e+=.04;
+    const face=e,hx=p.x+dx*(e+.07),hz=p.z+dz*(e+.07);
+    // desvios laterais: encaixa no vão da janela mesmo chegando torto
+    for(const s of[0,.17,-.17,.34,-.34,.5,-.5]){const ex=p.x+dx*(face+.2)+nx*s,ez=p.z+dz*(face+.2)+nz*s;if(this.hit(ex,top+.02,ez,1.12,.26))continue;
+     if(dh<1.55)for(const o of[.62,.78,.95,1.12]){const ox=p.x+dx*(face+o)+nx*s,oz=p.z+dz*(face+o)+nz*s,g=this.chao(ox,oz,top-.3,.3);if(g<-50||this.hit(ox,top-.28,oz,1.38,.3))continue;const y=Math.max(g+.02,p.y-.5);if(this.hit(ox,y,oz,1.26,.355))continue;return{x:ox,y,z:oz,top,dh,over:true,low:!!this.hit(ox,y,oz,1.8,.34),hx,hy:top,hz}}
+     for(const o of[.34,.46]){const cx=p.x+dx*(face+o)+nx*s,cz=p.z+dz*(face+o)+nz*s;if(!this.hit(cx,top+.02,cz,1.26,.355))return{x:cx,y:top+.02,z:cz,top,dh,over:false,low:!!this.hit(cx,top+.02,cz,1.8,.33),hx,hy:top,hz}}}}}
+  return null}
  ray(o,d,max=200){let best=max,hb=null,ax=0,sg=1;const ix=1/(d.x||1e-9),iy=1/(d.y||1e-9),iz=1/(d.z||1e-9);
   for(const b of this.shots){let t1=(b.x0-o.x)*ix,t2=(b.x1-o.x)*ix,lo=t1<t2?t1:t2,hi=t1<t2?t2:t1,a=0;
    t1=(b.y0-o.y)*iy;t2=(b.y1-o.y)*iy;let l=t1<t2?t1:t2,h=t1<t2?t2:t1;if(l>lo){lo=l;a=1}if(h<hi)hi=h;if(lo>hi)continue;
@@ -159,6 +169,8 @@ export class World{
   for(let i=0;i<W;i++)for(let j=0;j<D;j++){const x=b.x0+i+.5,z=b.z0+j+.5,near=this.boxes.filter(q=>x+.38>q.x0&&x-.38<q.x1&&z+.38>q.z0&&z-.38<q.z1),ys=[...new Set(near.map(q=>q.y1))],L=[];
    for(const y of ys){if(y>(b.maxY??9)||y<(b.minY??-1))continue;const Y=y+.01;if(near.some(q=>Y+1.8>q.y0&&Y<q.y1))continue;L.push(N.length);N.push({x,y:Y,z,i,j,e:[],id:N.length})}if(L.length)cells.set(key(i,j),L)}
   for(const n of N)for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const L=cells.get(key(n.i+a,n.j+c));if(!L)continue;for(const k of L){const m=N[k],dy=m.y-n.y;if(dy>1.4||dy<-4.6)continue;let jump=0;if(dy>.56){const t=this.topIn((n.x+m.x)/2,n.y,(n.z+m.z)/2,1.2,.34);if(t-n.y>.56||m.y-t>.56){if(a&&c||this.hit(n.x,m.y+.02,n.z,1.7,.34))continue;jump=4}}const top=Math.max(n.y,m.y)+.02;if(this.hit((n.x+m.x)/2,top,(n.z+m.z)/2,1.75,.34))continue;if(a&&c&&(this.hit(n.x,top,m.z,1.75,.34)||this.hit(m.x,top,n.z,1.75,.34)))continue;n.e.push([k,jump+Math.hypot(a,c)+(dy<-.6?3:Math.abs(dy)*.6)])}}
+  // passagens por janelas e muretas: liga células separadas por um obstáculo que dá para pular
+  this.vault=new Set();const has=(n,k)=>n.e.some(e=>e[0]===k);for(const n of N)for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const L1=cells.get(key(n.i+a,n.j+c));if(L1&&L1.some(k=>has(n,k)))continue;if(!this.hit(n.x+a*.62,n.y+.6,n.z+c*.62,.1,.2)&&!this.hit(n.x+a*.9,n.y+.6,n.z+c*.9,.1,.2))continue;const L=this.ledge(n,a,c,1.5,.58);if(!L||!L.over)continue;let m=null,md=1.05;const ci=Math.floor(L.x-b.x0),cj=Math.floor(L.z-b.z0);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const k of cells.get(key(ci+u,cj+v))||[]){const q=N[k],d=Math.hypot(q.x-L.x,q.z-L.z);if(d>=md||Math.abs(q.y-L.y)>.6||(q.x-n.x)*a+(q.z-n.z)*c<.9||this.hit((q.x+L.x)/2,Math.max(q.y,L.y)+.1,(q.z+L.z)/2,1.2,.26))continue;md=d;m=q}if(!m||has(n,m.id))continue;n.e.push([m.id,4.5]);this.vault.add(n.id*65536+m.id)}
   this.nodes=N;let s=this.nearNode(seed,true),f=new Uint8Array(N.length),r=new Uint8Array(N.length),rev=N.map(()=>[]);N.forEach(n=>n.e.forEach(e=>rev[e[0]].push(n.id)));
   const flood=(m,adj)=>{const q=[s.id];m[s.id]=1;while(q.length){for(const k of adj(q.pop()))if(!m[k]){m[k]=1;q.push(k)}}};flood(f,i=>N[i].e.map(e=>e[0]));flood(r,i=>rev[i]);
   N.forEach(n=>{n.ok=f[n.id]&&r[n.id]});N.forEach(n=>{n.e=n.e.filter(e=>N[e[0]].ok)});this.good=N.filter(n=>n.ok);this.cells=cells;this.nb=b;this.g=new Float32Array(N.length);this.from=new Int32Array(N.length);this.stamp=new Int32Array(N.length);this.done=new Int32Array(N.length);this.run=0}

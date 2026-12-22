@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+/* Peças de cenário destruído: carros, ônibus, caminhão-tanque, entulho */
+const M4=THREE.Matrix4,V3=THREE.Vector3;let sd=9;export const seed=n=>{sd=n};export const rr=(a=0,b=1)=>{sd=sd*16807%2147483647;return a+(sd/2147483647)*(b-a)};
+const cache={};
+const ext=(key,pts,w,bev=.05,holes)=>cache[key]||(cache[key]=(()=>{const s=new THREE.Shape();pts.forEach(([x,y,r],i)=>{if(!i)s.moveTo(x,y);else if(r)s.absarc(r[0],r[1],r[2],r[3],r[4],r[5]);else s.lineTo(x,y)});const g=new THREE.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:8});g.translate(0,0,-w/2+bev);return g})());
+// perfil lateral com arcos de roda; frente em +x
+const BODY={sedan:{L:4.3,w:1.74,wb:[-1.32,1.32],low:.26,b:[[-2.1,.3],[-1.72,.3],[0,0,[-1.32,.34,.4,Math.PI,0,true]],[.92,.3],[0,0,[1.32,.34,.4,Math.PI,0,true]],[2.08,.3],[2.12,.62],[1.98,.82],[.95,.93],[-1.62,.95],[-2.1,.88]],c:[[-1.72,.9],[-1.12,1.42],[.18,1.44],[.98,.9]]},
+ hatch:{L:3.7,w:1.62,wb:[-1.16,1.16],b:[[-1.78,.3],[-1.56,.3],[0,0,[-1.16,.33,.38,Math.PI,0,true]],[.78,.3],[0,0,[1.16,.33,.38,Math.PI,0,true]],[1.78,.3],[1.84,.62],[1.7,.84],[.9,.95],[-1.7,.97],[-1.82,.7]],c:[[-1.7,.93],[-1.42,1.46],[.1,1.48],[.92,.92]]},
+ picape:{L:4.9,w:1.84,wb:[-1.5,1.55],b:[[-2.4,.42],[-1.96,.42],[0,0,[-1.5,.42,.46,Math.PI,0,true]],[1.09,.42],[0,0,[1.55,.42,.46,Math.PI,0,true]],[2.36,.42],[2.42,.8],[2.3,1.02],[1.15,1.12],[-.62,1.12],[-.64,.72],[-2.3,.72],[-2.32,1.1],[-2.42,1.1]],c:[[-.62,1.08],[-.5,1.72],[.42,1.74],[1.12,1.08]]}};
+export function wreck(b,kind,x,z,ry,tint,o={}){
+ const K=BODY[kind],y=o.y||0,burn=o.burn,mat=burn?'rust':'paint',T=burn?0x5a4a40:tint,lean=o.lean??rr(-.035,.035),pit=o.pitch??rr(-.03,.03),root=new M4().compose(new V3(x,y+(o.roof?1.46:0),z),new THREE.Quaternion().setFromEuler(new THREE.Euler(lean+(o.roof?Math.PI:0),ry,pit,'YXZ')),new V3(1,1,1)),
+ put=(g,px,py,pz,m,t,rx=0,ryy=0,rz=0,sc=1)=>b.geoM(g,new M4().multiplyMatrices(root,new M4().compose(new V3(px,py,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ryy,rz)),typeof sc==='number'?new V3(sc,sc,sc):sc)),m,t),bx=(w,h,d,...a)=>put(new THREE.BoxGeometry(w,h,d),...a);
+ put(ext(kind+'b',K.b,K.w),0,0,0,mat,T);const cg=ext(kind+'c',K.c,K.w-.26,.04);put(cg,0,0,0,burn?'rust':'plaster',burn?0x15110f:0x08090b);
+ // teto e colunas sobre o vidro escuro
+ const c=K.c,rl=c[2][0]-c[1][0];bx(rl+.12,.05,K.w-.2,(c[1][0]+c[2][0])/2,c[1][1]+.035,0,mat,T,0,0,.01);for(const s of[-1,1]){const zz=s*(K.w/2-.12);for(const[p,q]of[[c[0],c[1]],[c[3],c[2]]]){const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);bx(.085,l+.06,.07,(p[0]+q[0])/2,(p[1]+q[1])/2+.02,zz,mat,T,0,0,-Math.atan2(dx,dy))}bx(.09,c[1][1]-c[0][1],.05,(c[1][0]+c[2][0])/2-.05,(c[0][1]+c[1][1])/2,zz,mat,T);
+  // frisos, maçaneta, retrovisor
+  bx(K.L*.44,.02,.02,-.1,.68,s*(K.w/2+.004),'metal',0x3a3a3a);bx(.14,.03,.03,-.25,.8,s*(K.w/2+.01),'metal',0x777777);if(rr()>.4)bx(.1,.12,.17,c[3][0]-.18,c[3][1]+.1,s*(K.w/2+.07),mat,T);
+  const hx=K.L/2-.06;bx(.07,.13,.32,hx,.7,s*(K.w/2-.26),'glass',0x999988);bx(.05,.12,.26,-hx+.01,.74,s*(K.w/2-.22),'paint',0x5a1210)}
+ bx(.1,.17,K.w-.08,K.L/2-.02,.4,0,'plaster',0x17181a);bx(.1,.17,K.w-.08,-K.L/2+.02,.42,0,'plaster',0x17181a,0,0,rr(-.05,.12));bx(.03,.12,K.w*.5,K.L/2-.01,.62,0,'metal',0x1a1a1a);
+ if(o.hood!==false&&rr()>.35)bx(1.05,.035,K.w-.2,c[3][0]+.42,c[3][1]+.3,0,mat,T,0,0,.62);
+ // rodas: pneus murchos ficam ovais e baixos
+ K.wb.forEach((wx,i)=>[-1,1].forEach((s,j)=>{const q=rr(),wy=K.b[2][2][1];if(q<.12)return;const flat=burn||q<.72,r=.33;put(new THREE.CylinderGeometry(r,r,.2,18),wx,flat?wy-.085:wy,s*(K.w/2-.1),'plaster',burn?0x120e0c:0x161617,Math.PI/2,0,0,flat?new V3(1.1,1.12,.76):1);put(new THREE.CylinderGeometry(.19,.19,.215,12),wx,flat?wy-.1:wy,s*(K.w/2-.1),'rust',burn?0x4a3626:0x7c7a76,Math.PI/2);put(new THREE.CylinderGeometry(.055,.055,.23,6),wx,flat?wy-.1:wy,s*(K.w/2-.1),'metal',0x222222,Math.PI/2)}));
+ if(o.door)bx(.95,.62,.05,.35,.62,o.door*(K.w/2+.38),mat,T,0,o.door*-1.05,0);
+ // colisão acompanha o giro com blocos pequenos
+ const cs=Math.cos(ry),sn=Math.sin(ry),n=Math.round(K.L/.72),hw=K.w/2-.06,ax=Math.abs(sn)<.12||Math.abs(cs)<.12;if(ax){const hx=Math.abs(cs)>.5?K.L/2:hw,hz=Math.abs(cs)>.5?hw:K.L/2;b.bb(x-hx,x+hx,y,y+.95,z-hz,z+hz,'paint',0,{vis:false});const m=(c[0][0]+c[3][0])/2,l=(c[3][0]-c[0][0])/2-.2;b.box(x+cs*m,y+.95,z-sn*m,Math.abs(cs)>.5?l*2:hw*1.7,c[1][1]-.95,Math.abs(cs)>.5?hw*1.7:l*2,'paint',0,{vis:false})}
+ else for(let i=0;i<n;i++)for(const s of[-1,1]){const u=(i+.5)/n*K.L-K.L/2,v=s*hw*.5,px=x+cs*u+sn*v,pz=z-sn*u+cs*v,top=u>c[0][0]+.2&&u<c[3][0]-.2?c[1][1]:.95;b.box(px,y,pz,.86,top,.86,'paint',0,{vis:false})}
+ if(burn&&o.fire!==false){const f=o.fire??K.L*.32;b.fire(x+cs*f,y+.75,z-sn*f,o.fs||1)}
+ // mancha de óleo e cacos de vidro
+ for(let i=0;i<9;i++)b.geo(new THREE.TetrahedronGeometry(rr(.02,.05)),x+rr(-1.9,1.9),y+.03,z+rr(-1.9,1.9),'glass',0xbfd8d8,rr(0,3),rr(0,3))}
+export function rubble(b,x,z,y,r,n,mat='concrete',tint=0x8d877e,h=.7){for(let i=0;i<n;i++){const a=rr(0,6.28),d=Math.sqrt(rr())*r,s=rr(.12,.6)*(1-d/r*.5),yy=y+Math.max(0,(1-d/r))*h*rr(.1,.8);b.geo(new THREE.BoxGeometry(s*rr(.7,1.8),s*rr(.35,.9),s),x+Math.cos(a)*d,yy,z+Math.sin(a)*d,rr()>.25?mat:'brick',tint,rr(-.7,.7),rr(0,3),rr(-.7,.7))}
+ b.geo(new THREE.ConeGeometry(r*.95,h*.9,9,2),x,y+h*.4,z,'entulho',0x8a8278);for(const[q,t]of[[.62,.3],[.36,.62]])b.box(x,y,z,r*q*2,h*t,r*q*2,'concrete',0,{vis:false})}
+export const rebar=(b,x,y,z,n=5,w=1)=>{for(let i=0;i<n;i++)b.geo(new THREE.CylinderGeometry(.014,.014,rr(.5,1.3),4),x+rr(-w,w),y,z+rr(-.15,.15),'rust',0x7a4a2c,rr(-.9,.9),0,rr(-.9,.9))};
+export function bus(b,x,z,ry,o={}){const q=Math.abs(Math.sin(ry))>.5,L=10,w=2.5,h=2.7,P=(lx,ly,lz,a,c,d,m,t,op={})=>q?b.box(x+lz,ly,z-lx,d,c,a,m,t,op):b.box(x+lx,ly,z+lz,a,c,d,m,t,op),N={solid:false};
+ P(0,.45,0,L,.85,w,'paint',0xc9b24a,N);P(0,2.35,0,L,.35,w,'paint',0xc9b24a,N);P(0,2.7,0,L-.3,.12,w-.3,'rust',0x8d8d88,N);P(0,.3,0,L-.6,.15,w-.3,'plaster',0x0d0d0e,N);P(0,1.3,0,L-.1,1.05,w-.12,'plaster',0x060708,N);for(let i=0;i<=8;i++)for(const s of[-1,1])P(-L/2+.1+i*(L-.2)/8,1.3,s*(w/2-.03),.13,1.05,.07,'paint',0xc9b24a,N);for(let i=0;i<8;i++)for(const s of[-1,1])if(rr()>.45)P(-L/2+.72+i*(L-.2)/8,1.33,s*(w/2-.02),1.05,rr(.4,1),.02,'glass',0x8faaa8,N);
+ P(0,.95,0,L+.02,.1,w+.02,'paint',0x6a2a22,N);P(L/2,.35,0,.12,.35,w-.1,'plaster',0x151515,N);for(const s of[-1,1])P(L/2,.8,s*.85,.05,.2,.35,'glass',0x999988,N);
+ for(const u of[-3,3.1])for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.48,.48,.3,18);b.geo(g,q?x+s*(w/2-.16):x+u,.38,q?z-u:z+s*(w/2-.16),'plaster',0x141415,q?0:Math.PI/2,0,q?Math.PI/2:0,q?new V3(.8,1,1.08):new V3(1.08,1,.8))}
+ P(0,0,0,L,2.8,w,'paint',0,{vis:false})}
+export function barrel(b,x,z,y=0,fire){b.cyl(x,y,z,.3,.88,'rust',0x8a5a3c,{seg:14});for(const h of[.28,.58])b.geo(new THREE.TorusGeometry(.305,.018,5,16),x,y+h,z,'rust',0x7a5038,Math.PI/2);if(fire)b.fire(x,y+.72,z,.55)}
+export function ruin(b,x0,x1,z0,z1,h,face,k){seed(k*37+5);const T=[0x8f8a80,0x7d7a74,0x97897a,0x6f7274][k%4];b.bb(x0,x1,-.2,h,z0,z1,k%3===1?'brick':'concrete',T);const ax=face[1]==='z',out=face[0]==='+'?1:-1,at=ax?(out>0?z1:z0):(out>0?x1:x0),a0=ax?x0:z0,a1=ax?x1:z1,n=Math.max(1,Math.floor((a1-a0)/2.3)),s=(a1-a0)/n,put=(a,y,w,hh,d,m,t,dd=0)=>ax?b.box(a,y,at+out*(d/2+dd),w,hh,d,m,t,{solid:false}):b.box(at+out*(d/2+dd),y,a,d,hh,w,m,t,{solid:false});
+ for(let f=0;f*3.1<h-2.4;f++){const y=f*3.1;put((a0+a1)/2,y+3,a1-a0,.16,.1,'concrete',0x77736a);for(let i=0;i<n;i++){const a=a0+s*(i+.5),q=rr();if(f===0&&i%2===0){put(a,0,s*.8,2.6,.03,'plaster',0x050506);if(q>.35)put(a,q>.7?0:.9,s*.78,q>.7?2.5:1.6,.07,'corr',0x6a6258);continue}put(a,y+.95,s*.62,1.5,.03,'plaster',q>.955?0x100c06:0x050607);put(a,y+.85,s*.7,.09,.16,'concrete',0x8a857a);if(q>.955){put(a,y+1,s*.55,1.35,.04,'led',0x5a3208)}else if(q>.6)put(a+rr(-.2,.2),y+.95,s*.3,1.5,.045,'glass',0x8fa0a0);else if(q<.14)put(a,y+1.1,s*.66,.24,.08,'wood',0x6d5a44);if(q>.2&&q<.3){put(a,y+.1,s*.8,.12,.8,'concrete',0x77736a);put(a,y+.2,s*.8,.7,.04,'rust',0x5a4030,.74)}}}
+ for(let i=0;i<n*1.6;i++){const a=rr(a0,a1),w=rr(.7,2.4),hh=rr(.4,2.6);ax?b.box(a,h,(z0+z1)/2+rr(-.6,.6),w,hh,rr(1,z1-z0),k%3===1?'brick':'concrete',T,{solid:false}):b.box((x0+x1)/2+rr(-.6,.6),h,a,rr(1,x1-x0),hh,w,k%3===1?'brick':'concrete',T,{solid:false})}
+ for(let i=0;i<4;i++){const a=rr(a0,a1);rebar(b,ax?a:at,h+rr(.2,1),ax?at:a,3,.5)}}

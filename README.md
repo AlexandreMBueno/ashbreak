@@ -1,6 +1,6 @@
 # ⚡ CURTO-CIRCUITO
 
-FPS original de navegador: você contra 5 bots mascarados que não param de renascer. Mapas, armas, personagens, sons e trilha foram criados do zero para este jogo.
+FPS original de navegador com clima pós-apocalíptico: você contra 5 bots que não param de renascer. Mapas, armas, personagens, sons e trilha foram criados do zero para este jogo.
 
 ## Rodar
 
@@ -14,10 +14,11 @@ Depois abra <http://localhost:5188>.
 
 ## O que tem
 
-- **3 mapas:** Vila Candeia (festa noturna), Cargueiro Albatroz (tempestade no mar) e Estufa Boreal (aurora no Ártico)
-- **6 armas**, 10 skins animadas por shader e 6 personagens
+- **4 mapas:** Viaduto 13 (avenida pós-apocalíptica), Vila Candeia (vila abandonada à noite), Cargueiro Albatroz (tempestade no mar) e Estufa Boreal (estação no Ártico)
+- **6 armas**, 15 acabamentos (7 animados) e 6 sobreviventes
+- **Som:** disparos, impactos e passos sintetizados amostra por amostra, com eco e distância, e trilha tensa que cresce com o combate
 - **Modos:** você contra 5 e todos contra todos, com 4 dificuldades
-- **Recompensas de sequência:** Pipa-Radar (3), Chuva de Rojões (5) e Sobrecarga (8)
+- **Recompensas de sequência:** Radar (3), Bombardeio (5) e Adrenalina (8)
 - **Opções:** gráficos, som, mouse e teclas remapeáveis
 
 ## Controles padrão

@@ -8,11 +8,16 @@ function vn(u,v,p){const x=u*p,y=v*p,i=Math.floor(x),j=Math.floor(y);let f=x-i,g
 const fbm=(u,v,p,o=4)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(u,v,p);n+=a;a*=.5;p*=2}return s/n};
 const edge=(x,w)=>clamp(Math.min(x,1-x)/w,0,1);
 // cada função devolve [tom, altura, rugosidade, metal, corR, corG, corB]
+const crack=(u,v,p,w)=>{const a=Math.abs(fbm(u,v,p,4)-.5),b=Math.abs(fbm(u+.37,v+.61,p+1,4)-.5);return clamp(1-Math.min(a,b*1.3)/w,0,1)};
 const TEX={
+ asphalt:[512,(u,v)=>{const g=vn(u,v,170),g2=vn(u,v,90),n=fbm(u,v,4,5),k=crack(u,v,3,.011)*(vn(u,v,4)>.42?1:.15),pt=clamp((fbm(u+.2,v+.7,3,3)-.6)*9,0,1);return[(.3+.2*n+.16*g*g2)*(1-.78*k)*(1-.3*pt),g*.3+g2*.2+n*.25-k*.7-pt*.2,.72+.22*g-.15*pt,0,1,.99,.96]},.3],
+ rust:[512,(u,v)=>{const n=fbm(u,v,5,6),m=fbm(u+.4,v+.2,14,4),p=clamp((n-.46)*8,0,1),f=vn(u,v,110);return[(.62-.2*p+.25*(m-.5)+.1*f)*(1-.25*p),p*.3+m*.3+f*.1,.5+.42*p,.55-.5*p,1,1-.42*p,1-.68*p]},.35],
+ paint:[512,(u,v)=>{const n=fbm(u,v,4,6),m=fbm(u+.1,v+.5,22,3),p=clamp((n-.6)*14,0,1),d=fbm(u,v+.3,3,4),s=vn(u,v,140)>.93?.1:0;return[(.74-.25*d)*(1-.45*p)+s,(1-p)*.35+m*.08,.34+.3*d+.4*p,.35*(1-p),1,1-.4*p,1-.66*p]},.4],
+ entulho:[512,(u,v)=>{const a=vn(u,v,18),b=vn(u+.3,v,42),c=fbm(u,v,7,5);return[.3+.3*c+.22*(b>.6?b:.2)+.12*a,a*.7+b*.6+c*.4,.92,0,1,.95,.88]},.35],
  cobble:[512,(u,v)=>{const r=8,y=v*r,j=Math.floor(y),x=u*r+(j&1)*.5,i=Math.floor(x),e=Math.min(edge(x-i,.16),edge(y-j,.16)),t=lat(i,j,8),n=fbm(u,v,16);return[.32+.28*t*e+.22*n,.2+e*.6+n*.25,.28+.5*n+(1-e)*-.15,0,1,1,1.06]},.5],
- plaster:[256,(u,v)=>{const n=fbm(u,v,8,5),m=fbm(u,v,3);return[.72+.25*n-.18*(m>.62?1:0)*(m-.5)*3,n*.5,.85,0,1,1,1]},.35],
+ plaster:[512,(u,v)=>{const n=fbm(u,v,8,5),m=fbm(u+.2,v+.4,3,5),p=clamp((m-.6)*26,0,1),y=v*14,j=Math.floor(y),x=u*7+(j&1)*.5,e=Math.min(edge(x%1,.07),edge(y-j,.14)),k=crack(u,v,4,.006);return[((.7+.25*n)*(1-p)+(.28+.2*e)*p)*(1-.5*k*(1-p)),(1-p)*.8+n*.15+p*e*.4-k*.3,.88,0,1,1-.22*p,1-.34*p]},.3],
  brick:[512,(u,v)=>{const y=v*16,j=Math.floor(y),x=u*8+(j&1)*.5,i=Math.floor(x),e=Math.min(edge(x-i,.07),edge(y-j,.14)),t=lat(i,j,8),n=fbm(u,v,32,3);return[(.4+.35*t)*e+.35*(1-e)+.15*n,e*.7+n*.2,.85,0,1,.96,.92]},.5],
- concrete:[512,(u,v)=>{const n=fbm(u,v,6,6),l=Math.min(edge(u*2%1,.015),edge(v*2%1,.015));return[(.5+.35*n)*(.65+.35*l),n*.3+l*.4,.55+.4*n,0,1,1,1]},.3],
+ concrete:[512,(u,v)=>{const n=fbm(u,v,6,6),l=Math.min(edge(u*2%1,.012),edge(v*2%1,.012)),k=crack(u,v,4,.008)*(vn(u,v,3)>.5?1:.1),st=fbm(u,v*.14,20,3);return[(.42+.35*n+.12*st)*(.65+.35*l)*(1-.65*k),n*.3+l*.4-k*.5,.6+.36*n,0,1,.985,.955]},.3],
  wood:[512,(u,v)=>{const x=u*6,i=Math.floor(x),e=edge(x-i,.06),g=fbm(u*1+i*.13,v*.12+i*.3,48,3),t=lat(i,3,6);return[(.4+.25*t+.3*g)*(.4+.6*e),e*.6+g*.25,.7,0,1,.82,.62]},.5],
  metal:[512,(u,v)=>{const x=u*2,y=v*2,e=Math.min(edge(x%1,.02),edge(y%1,.02)),n=fbm(u,v,24,3),bx=Math.hypot((x%1-.5)*2,(y%1-.5)*2),s=fbm(u,v,5,4);return[(.55+.18*n)*(.5+.5*e)-(s>.6?(s-.6)*.8:0),e*.6+(bx>1.18&&bx<1.24?.3:0)+n*.05,.38+.35*s,.75,1,1,1.03]},.3],
  corr:[256,(u,v)=>{const w=.5+.5*Math.sin(u*Math.PI*2*8),k=clamp(w*1.8-.4,0,1),s=fbm(u,v,6,5);return[(.5+.2*k)-(s>.58?(s-.58)*1.3:0),k,.5+.3*s,.35,1,1,1]},.25],
@@ -32,19 +37,27 @@ export function texSet(name){
  const mk=(d,srgb)=>{const t=new THREE.DataTexture(d,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=S.tex;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
  return cache[name]={map:mk(a,1),normalMap:mk(nm),orm:mk(rm),uvs}}
 const mats={};
-const LEDFX={led:'1.0',ledChase:'.12+1.6*pow(.5+.5*sin((vLU.x+vLU.y)*2.6-uT*5.),6.)',ledPulse:'.35+.75*(.5+.5*sin(uT*2.2+vLU.x*.4))',ledFlick:'(fract(sin(floor(uT*14.)*12.9)*437.5)>.12?1.:.15)',ledRainbow:'1.'};
+export const wetU={value:.5};let noiseT=null;
+function noiseTex(){if(noiseT)return noiseT;const n=256,d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,u=x/n,v=y/n;d[k]=fbm(u,v,4,6)*255;d[k+1]=fbm(u+.5,v+.3,9,5)*255;d[k+2]=vn(u,v,96)*255;d[k+3]=255}noiseT=new THREE.DataTexture(d,n,n);noiseT.wrapS=noiseT.wrapT=THREE.RepeatWrapping;noiseT.magFilter=THREE.LinearFilter;noiseT.minFilter=THREE.LinearMipmapLinearFilter;noiseT.generateMipmaps=true;noiseT.anisotropy=4;noiseT.needsUpdate=true;return noiseT}
+// quebra a repetição, escorre sujeira nas paredes e cria poças no chão
+function surface(m,name){const gnd=/cobble|asphalt|deck|concrete/.test(name)?1:0;m.onBeforeCompile=s=>{s.uniforms.uN={value:noiseTex()};s.uniforms.uWet=wetU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=position;vWN=normal;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform sampler2D uN;uniform float uWet;float gPud=0.;').replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 an=abs(vWN);vec2 q=an.y>.6?vWP.xz:an.x>an.z?vWP.zy:vWP.xy;vec3 a=texture2D(uN,q*.037).rgb,b=texture2D(uN,q*.21+a.rg*.05).rgb;float dt=texture2D(uN,q*1.9).b;float k=mix(.62,1.22,smoothstep(.25,.75,a.r))*mix(.8,1.14,b.g)*mix(.86,1.12,dt);
+ if(an.y<.4){float st=texture2D(uN,vec2(q.x*.33,q.y*.018)).g;k*=mix(1.,.55,smoothstep(.5,.72,st));}else if(vWN.y>.6){gPud=float(${gnd})*uWet*smoothstep(.53,.6,a.r*.65+b.r*.35);k*=1.-.62*gPud;}
+ diffuseColor.rgb*=k;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.04,.98,.9),.22);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.045,gPud);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.0,gPud);').replace('#include <normal_fragment_maps>','vec3 gN0=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,gN0,gPud*.96));')};m.customProgramCacheKey=()=>'sf'+gnd}
+const LEDFX={led:'1.0',ledChase:'.12+1.6*pow(.5+.5*sin((vLU.x+vLU.y)*2.6-uT*5.),6.)',ledPulse:'.35+.75*(.5+.5*sin(uT*2.2+vLU.x*.4))',ledFlick:'(fract(sin(floor(uT*14.)*12.9)*437.5)>.12?1.:.15)',ledRainbow:'1.',ledBlinkA:'(step(fract(uT*.8),.5)*.96+.04)',ledBlinkB:'(step(fract(uT*.8+.5),.5)*.96+.04)'};
 export function getMat(name){
  if(mats[name])return mats[name];let m;
  if(name in LEDFX){m=new THREE.MeshBasicMaterial({vertexColors:true});m.color.setScalar(name==='led'?2.1:2.6);
   m.onBeforeCompile=s=>{s.uniforms.uT=G.timeU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLU;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLU=uv;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLU;uniform float uT;').replace('#include <color_fragment>','#include <color_fragment>\n'+(name==='ledRainbow'?'diffuseColor.rgb=diffuse*(.08+.92*clamp(abs(fract(vec3((vLU.x+vLU.y)*.22-uT*.35)+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.));':`diffuseColor.rgb*=${LEDFX[name]};`))};m.customProgramCacheKey=()=>name;
  }else if(name==='glass')m=new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.22,roughness:.06,metalness:.5,depthWrite:false,side:THREE.DoubleSide});
- else{const t=texSet(name);m=new THREE.MeshStandardMaterial({map:t.map,normalMap:t.normalMap,roughnessMap:t.orm,metalnessMap:t.orm,roughness:1,metalness:1,vertexColors:true});m.userData.uvs=t.uvs}
+ else{const t=texSet(name);m=new THREE.MeshStandardMaterial({map:t.map,normalMap:t.normalMap,roughnessMap:t.orm,metalnessMap:t.orm,roughness:1,metalness:1,vertexColors:true});m.userData.uvs=t.uvs;surface(m,name)}
  return mats[name]=m}
 /* ---------- construtor de mapas ---------- */
 const col=new THREE.Color();
 export class Builder{
- constructor(){this.g={};this.boxes=[];this.lights=[];this.signs=[];this.extra=new THREE.Group();this.spin=[]}
+ constructor(){this.g={};this.boxes=[];this.lights=[];this.signs=[];this.extra=new THREE.Group();this.fires=[];this.cones=[];this.plain=[]}
  buf(m){return this.g[m]||(this.g[m]={p:[],n:[],u:[],c:[]})}
  // x,z = centro; y = base
  box(x,y,z,w,h,d,mat='concrete',tint=0xffffff,o={}){
@@ -62,6 +75,9 @@ export class Builder{
   return this}
  // por limites
  bb(x0,x1,y0,y1,z0,z1,mat,tint,o){return this.box((x0+x1)/2,y0,(z0+z1)/2,x1-x0,y1-y0,z1-z0,mat,tint,o)}
+ fire(x,y,z,s=1){this.fires.push({x,y,z,s});this.lights.push({p:new THREE.Vector3(x,y+.9*s,z),c:new THREE.Color(0xff7a2a),i:52*s,range:15,flick:4});return this}
+ cone(x,y,z,h,r,color,k=1){this.cones.push([x,y,z,h,r,new THREE.Color(color),k]);return this}
+ geoM(geo,M,mat,tint=0xffffff){const g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(M);const b=this.buf(mat);col.set(tint);const P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array;for(let i=0;i<P.length;i++){b.p.push(P[i]);b.n.push(N[i])}for(let i=0;i<U.length;i++)b.u.push(U[i]);for(let i=0;i<P.length/3;i++)b.c.push(col.r,col.g,col.b);return this}
  geo(geo,x,y,z,mat,tint=0xffffff,rx=0,ry=0,rz=0,sc=1){
   const g=geo.index?geo.toNonIndexed():geo.clone(),m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),typeof sc==='number'?new THREE.Vector3(sc,sc,sc):sc);g.applyMatrix4(m);
   const b=this.buf(mat);col.set(tint);const P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array;
@@ -88,7 +104,7 @@ export class Builder{
  string(ax,ay,az,bx,by,bz,n=16,sag=1.1,cols=[0xff3b6b,0xffc53b,0x3bffb0,0x3b9bff,0xd14bff]){
   this.bulbs=this.bulbs||[];let px=ax,py=ay,pz=az;for(let i=0;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t,y=ay+(by-ay)*t-Math.sin(t*Math.PI)*sag;if(i){const l=Math.hypot(x-px,y-py,z-pz),g=new THREE.CylinderGeometry(.012,.012,l,3),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x-px,y-py,z-pz).normalize()),e=new THREE.Euler().setFromQuaternion(q);this.geo(g,(x+px)/2,(y+py)/2,(z+pz)/2,'plaster',0x111111,e.x,e.y,e.z)}
    if(i&&i<n)this.bulbs.push([x,y-.09,z,cols[i%cols.length]]);px=x;py=y;pz=z}return this}
- lamp(x,z,y=0,color=0xffb45e,h=4.4){this.cyl(x,y,z,.09,h,'metal',0x2b2f38,{seg:8});this.box(x,y,z,.36,.5,.36,'metal',0x22262e);this.box(x,y+h,z,.5,.12,.5,'metal',0x22262e,{solid:false});this.box(x,y+h-.34,z,.3,.34,.3,'led',color,{solid:false});return this.light(x,y+h-.5,z,color,46,17)}
+ lamp(x,z,y=0,color=0xffb45e,h=4.4,o={}){this.cyl(x,y,z,.09,h,'metal',0x2b2f38,{seg:8});this.box(x,y,z,.36,.5,.36,'metal',0x22262e);this.box(x,y+h,z,.5,.12,.5,'metal',0x22262e,{solid:false});this.box(x,y+h-.34,z,.3,.34,.3,'led',color,{solid:false});this.cone(x,y+h-.36,z,h-.4,2.5,color);return this.light(x,y+h-.5,z,color,46,17,o.flick||0)}
  crate(x,z,y=0,s=1.1,tint=0xc79a63){this.box(x,y,z,s,s,s,'wood',tint);const e=s/2+.01,k=.09;for(const a of[-1,1])for(const b of[-1,1]){this.box(x+a*(e-k/2),y,z+b*(e-k/2),k,s+.02,k,'wood',0x7a5a38,{solid:false})}return this}
  build(){
   const root=new THREE.Group();
@@ -98,7 +114,15 @@ export class Builder{
   if(this.lights.length){const pos=[],uv=[],c=[];for(const l of this.lights){let gy=-99;for(const b of this.boxes)if(l.p.x>b.x0&&l.p.x<b.x1&&l.p.z>b.z0&&l.p.z<b.z1&&b.y1<l.p.y-.4&&b.y1>gy)gy=b.y1;if(gy<-50||l.p.y-gy>9)continue;const r=Math.min(4.2,l.range*.27),k=.13;for(const[a,b]of[[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]){pos.push(l.p.x+a*r,gy+.035,l.p.z+b*r);uv.push(a,b);c.push(l.c.r*k,l.c.g*k,l.c.b*k)}}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
    root.add(new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,vertexShader:'varying vec2 u;varying vec3 c;void main(){u=uv;c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;varying vec3 c;void main(){float d=max(0.,1.-length(u));gl_FragColor=vec4(c*d*d,1.);}'})))}
+  // passada só de profundidade: evita sombrear pixels que ficarão cobertos
+  {const P=[];for(const k in this.g)if(!k.startsWith('led')&&k!=='glass')P.push(this.g[k].p);const n=P.reduce((s,p)=>s+p.length,0),a=new Float32Array(n);let o=0;for(const p of P){a.set(p,o);o+=p.length}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));m.renderOrder=-20;m.matrixAutoUpdate=false;root.add(m)}
+  this.contact(root);
+  if(this.cones.length){const P=[],C=[],F=[],N=[];for(const[x,y,z,h,r,c,k]of this.cones){const n=28;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,t=[Math.cos(a),Math.sin(a)],u=[Math.cos(b),Math.sin(b)],r0=.12;for(const[q,l]of[[t,0],[t,1],[u,1],[t,0],[u,1],[u,0]]){const R=l?r:r0;P.push(x+q[0]*R,y-l*h,z+q[1]*R);N.push(q[0],.25,q[1]);C.push(c.r*k,c.g*k,c.b*k);F.push(1-l)}}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('f',new THREE.Float32BufferAttribute(F,1));
+   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,vertexColors:true,vertexShader:'attribute float f;varying float a;varying vec3 c,vn,vp;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);vn=normalMatrix*normal;vp=-m.xyz;a=f*smoothstep(1.,4.,-m.z);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float a;varying vec3 c,vn,vp;void main(){float e=abs(dot(normalize(vn),normalize(vp)));gl_FragColor=vec4(c*a*a*e*e*e*.17,1.);}'}));m.renderOrder=2;root.add(m)}
   root.add(this.extra);return root}
+ // sombra de contato assada: ancora objetos no chão quase de graça
+ contact(root){const P=[],U=[],H=[];for(const b of this.boxes){const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0;if(h<.35||b.y0<-.2&&h>12&&w>60||w>45||d>45)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;let gy=-99;for(const q of this.boxes)if(q!==b&&q.y1<=b.y0+.06&&q.y1>gy&&cx>q.x0&&cx<q.x1&&cz>q.z0&&cz<q.z1)gy=q.y1;if(b.y0-gy>.5)continue;const e=Math.min(.95,.3+h*.28),x0=b.x0-e,x1=b.x1+e,z0=b.z0-e,z1=b.z1+e,y=gy+.018+(P.length%7)*.0008;for(const[x,z]of[[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]]){P.push(x,y,z);U.push(x-cx,z-cz);H.push(w/2,d/2,e)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('hf',new THREE.Float32BufferAttribute(H,3));const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,vertexShader:'attribute vec3 hf;varying vec2 u;varying vec3 h;void main(){u=uv;h=hf;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;varying vec3 h;void main(){vec2 q=max(abs(u)-h.xy,0.);float d=clamp(1.-length(q)/h.z,0.,1.);gl_FragColor=vec4(0.,0.,0.,d*d*.62);}'}));m.renderOrder=1;root.add(m)}
 }
 /* ---------- colisão ---------- */
 export class World{

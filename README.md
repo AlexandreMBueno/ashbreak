@@ -31,7 +31,8 @@ Depois abra <http://localhost:5188>.
 |---|---|
 | Andar / correr | WASD / Shift |
 | Atirar / mirar | Botão esquerdo / direito |
-| Pular, escalar ou levantar | Espaço / C / Z |
+| Pular ou escalar / agachar / deitar | Espaço / C / Z |
+| Disparada / mergulho | Shift duas vezes / Z enquanto corre |
 | Deslizar | C enquanto corre |
 | Recarregar / golpe | R / V |
 | Granada letal / tática | G / Q |

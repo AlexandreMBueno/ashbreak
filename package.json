@@ -1,1 +1,1 @@
-{"name":"curto-circuito","version":"1.0.0","private":true,"description":"FPS original de navegador: você contra 5 bots mascarados","scripts":{"start":"node server.js"},"devDependencies":{"three":"0.170.0"}}
+{"name":"gridfall","version":"1.0.0","private":true,"description":"FPS original de navegador: você contra 5 bots mascarados","scripts":{"start":"node server.js"},"devDependencies":{"three":"0.170.0"}}

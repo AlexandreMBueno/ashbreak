@@ -1,4 +1,4 @@
-# ⚡ CURTO-CIRCUITO
+# GRIDFALL
 
 FPS original de navegador com clima pós-apocalíptico: você contra 5 bots que não param de renascer. Mapas, armas, personagens, sons e trilha foram criados do zero para este jogo.
 
@@ -15,7 +15,11 @@ Depois abra <http://localhost:5188>.
 ## O que tem
 
 - **4 mapas:** Viaduto 13 (avenida pós-apocalíptica), Vila Candeia (vila abandonada à noite), Cargueiro Albatroz (tempestade no mar) e Estufa Boreal (estação no Ártico)
-- **6 armas**, 15 acabamentos (7 animados) e 6 sobreviventes
+- **Hora e clima por mapa:** amanhecer, dia, entardecer ou noite, combinados com limpo, nublado, neblina densa, chuva, tempestade, cinzas ou neve
+- **7 armas** com mecânica de armas reais (carabina 5.56, fuzil 7.62, submetralhadora, escopeta, precisão, metralhadora leve e pistola) e 18 acabamentos
+- **6 operadores originais:** Carcará, Vulto, Queixada, Mariposa, Boitatá e Sentinela
+- **Movimento:** inércia, pulo de altura variável, escalada, salto por cima de obstáculos, deslize, mergulho e disparada
+- **Corpos físicos:** ragdoll com colisão, pés presos ao chão e reação ao tiro
 - **Som:** disparos, impactos e passos sintetizados amostra por amostra, com eco e distância, e trilha tensa que cresce com o combate
 - **Modos:** você contra 5 e todos contra todos, com 4 dificuldades
 - **Recompensas de sequência:** Radar (3), Bombardeio (5) e Adrenalina (8)
@@ -27,7 +31,7 @@ Depois abra <http://localhost:5188>.
 |---|---|
 | Andar / correr | WASD / Shift |
 | Atirar / mirar | Botão esquerdo / direito |
-| Pular / agachar / deitar | Espaço / C / Z |
+| Pular, escalar ou levantar | Espaço / C / Z |
 | Deslizar | C enquanto corre |
 | Recarregar / golpe | R / V |
 | Granada letal / tática | G / Q |

@@ -8,6 +8,7 @@ const fade=c=>{const n=Math.min(c.length,SR*.08|0);for(let i=0;i<n;i++)c[c.lengt
 /* Disparo: onda de choque, gases em três bandas, soco grave, saturação, ferrolho, ecos e cauda difusa */
 export const GUNS={
  ar:{T:1.5,hi:.016,mid:.05,lo:.12,hf:4200,sub:[105,46],subV:.9,drive:4.2,tail:.62,tv:.34,mech:.062,len:1.7,body:900},
+ ak:{T:1.75,hi:.018,mid:.06,lo:.145,hf:3700,sub:[96,42],subV:1.05,drive:4.9,tail:.68,tv:.37,mech:.07,len:1.8,body:720},
  smg:{T:1.05,hi:.011,mid:.034,lo:.08,hf:4600,sub:[140,62],subV:.62,drive:3.4,tail:.42,tv:.24,mech:.048,len:1.2,body:1150},
  shotgun:{T:2.7,hi:.024,mid:.095,lo:.22,hf:3000,sub:[78,33],subV:1.25,drive:5.4,tail:.85,tv:.42,mech:0,len:2.2,body:560},
  sniper:{T:2.2,hi:.026,mid:.085,lo:.24,hf:3900,sub:[84,32],subV:1.2,drive:5.6,tail:1.25,tv:.52,mech:0,len:3,body:680},

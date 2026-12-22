@@ -5,15 +5,15 @@ export const PRESETS={
  alto:{scale:1,shadows:2,bloom:.8,lights:9,aa:2,weather:1,particles:1,mist:true,tex:8},
  ultra:{scale:1.25,shadows:3,bloom:.9,lights:14,aa:4,weather:1,particles:1.4,mist:true,tex:16}};
 export const DEFAULT_KEYS={frente:'KeyW',tras:'KeyS',esquerda:'KeyA',direita:'KeyD',correr:'ShiftLeft',pular:'Space',agachar:'KeyC',deitar:'KeyZ',recarregar:'KeyR',granada:'KeyG',tatica:'KeyQ',faca:'KeyV',arma1:'Digit1',arma2:'Digit2',serie1:'Digit3',serie2:'Digit4',serie3:'Digit5',inspecionar:'KeyI',placar:'Tab'};
-export const KEY_LABELS={frente:'Andar para frente',tras:'Andar para trás',esquerda:'Esquerda',direita:'Direita',correr:'Correr / prender o ar na mira',pular:'Pular / levantar',agachar:'Agachar (correndo: deslizar)',deitar:'Deitar',recarregar:'Recarregar',granada:'Granada letal',tatica:'Granada tática',faca:'Golpe corpo a corpo',arma1:'Arma principal',arma2:'Arma secundária',serie1:'Recompensa 3 baixas',serie2:'Recompensa 5 baixas',serie3:'Recompensa 8 baixas',inspecionar:'Inspecionar arma',placar:'Placar'};
-const DEF={v:2,preset:'alto',...PRESETS.alto,dynRes:true,fogAmt:1,bright:1,fov:80,showFps:true,shake:1,
+export const KEY_LABELS={frente:'Andar para frente',tras:'Andar para trás',esquerda:'Esquerda',direita:'Direita',correr:'Correr (2 toques: disparada) / prender o ar',pular:'Pular / escalar / levantar',agachar:'Agachar (correndo: deslizar)',deitar:'Deitar (correndo: mergulhar)',recarregar:'Recarregar',granada:'Granada letal',tatica:'Granada tática',faca:'Golpe corpo a corpo',arma1:'Arma principal',arma2:'Arma secundária',serie1:'Recompensa 3 baixas',serie2:'Recompensa 5 baixas',serie3:'Recompensa 8 baixas',inspecionar:'Inspecionar arma',placar:'Placar'};
+const DEF={v:3,hora:{},clima:{},preset:'alto',...PRESETS.alto,dynRes:true,fogAmt:1,bright:1,fov:80,showFps:true,shake:1,
  master:.8,music:.5,sfx:.9,amb:.6,sens:1,adsSens:.8,invert:false,adsToggle:false,keys:{...DEFAULT_KEYS},
  map:'viaduto',mode:'solo',diff:1,limit:30,minutes:10,primary:'brasa',secondary:'sagui',
- weaponSkins:{},op:'ferrugem',opSkin:'areia',cross:'#d8e6e2'};
-let s={};try{s=JSON.parse(localStorage.getItem('curto-circuito')||'{}')}catch{}
-if(s.v!==2)for(const k of['op','opSkin','weaponSkins','map','primary'])delete s[k];
+ weaponSkins:{},op:'carcara',opSkin:'grafite',cross:'#d8e6e2'};
+let s={};try{s=JSON.parse(localStorage.getItem('gridfall')||localStorage.getItem('curto-circuito')||'{}')}catch{}
+if(s.v!==3)for(const k of['op','opSkin','weaponSkins'])delete s[k];
 export const FIRST=!s.preset;
-export const S={...DEF,...s,v:2,keys:{...DEFAULT_KEYS,...(s.keys||{})},weaponSkins:{brasa:'magma',vespa:'circuito',trovao:'fosco',garoa:'mata',jequi:'ferrugem',sagui:'damasco',...(s.weaponSkins||{})}};
-export const save=()=>{try{localStorage.setItem('curto-circuito',JSON.stringify(S))}catch{}};
+export const S={...DEF,...s,v:3,hora:{...(s.hora||{})},clima:{...(s.clima||{})},keys:{...DEFAULT_KEYS,...(s.keys||{})},weaponSkins:{brasa:'fosco',kova:'fosco',vespa:'grafite',trovao:'fosco',garoa:'oliva',jequi:'areia',sagui:'fosco',...(s.weaponSkins||{})}};
+export const save=()=>{try{localStorage.setItem('gridfall',JSON.stringify(S))}catch{}};
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};

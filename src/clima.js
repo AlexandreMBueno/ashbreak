@@ -4,7 +4,7 @@ import {S} from './state.js';
 export const HORAS={
  amanhecer:{name:'Amanhecer',sky:{top:0x22304c,hor:0xb07a58,glow:0x9a4a26,sunDir:[.85,.2,.32],sunColor:0xffb488,stars:.15,clouds:.6},sun:2.5,hemi:[0x8088a0,0x4a4038,1.25],fog:0x6e5c52,fk:.85,env:.95,lamp:.6,exp:.98,grade:[1.05,.99,.95]},
  dia:{name:'Dia',sky:{top:0x3a68a0,hor:0x92a8b8,glow:0x23282c,sunDir:[-.42,.78,.34],sunColor:0xfff0d8,stars:0,clouds:.55},sun:3.3,hemi:[0xa8b8cc,0x6a6256,1.7],fog:0x8a979f,fk:.5,env:1,lamp:.4,exp:.72,grade:[1.02,1,.97]},
- entardecer:{name:'Entardecer',sky:{top:0x2c3a5c,hor:0xb87a56,glow:0x7a3a1c,sunDir:[-.88,.2,-.3],sunColor:0xffa468,stars:.1,clouds:.6},sun:2.7,hemi:[0x8088a4,0x4a4038,1.35],fog:0x64544c,fk:.85,env:.95,lamp:.8,exp:.95,grade:[1.03,.995,.97]},
+ entardecer:{name:'Entardecer',sky:{top:0x2c3a5c,hor:0xb58a6c,glow:0x6a3a22,sunDir:[-.88,.2,-.3],sunColor:0xffb27e,stars:.1,clouds:.6},sun:2.7,hemi:[0x8088a4,0x4a4038,1.35],fog:0x64544c,fk:.85,env:.95,lamp:.8,exp:.95,grade:[1.03,.995,.97]},
  noite:{name:'Noite'}};
 export const CLIMAS={
  padrao:{name:'Do mapa'},

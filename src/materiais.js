@@ -8,58 +8,68 @@ const lat=(x,y,p)=>LAT[((((y%p)+p)%p)*61+(((x%p)+p)%p)*17+p*7)&4095];
 function vn(u,v,p){const x=u*p,y=v*p,i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=lat(i,j,p),b=lat(i+1,j,p),c=lat(i,j+1,p),d=lat(i+1,j+1,p);return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g}
 export const fbm=(u,v,p,o=4)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(u,v,p);n+=a;a*=.5;p*=2}return s/n};
 /* foto · metros por repetição · nat: 1 usa a cor da foto, 0 usa a cor da peça · ganho da foto · alb: claridade da cor da peça
-   fer: ferrugem que aparece · met: metal · rm/ra: rugosidade · nor: relevo · gra: rejunte (m) · chao: 1 mistura duas escalas, 2 só poças · giro: veio segue o lado maior */
+   fer: ferrugem que aparece · met: metal · rm/ra: rugosidade · nor: relevo · solto: 1 mistura duas amostras deslocadas, para o desenho não se repetir · casca: quanto do reboco já caiu e mostra tijolo
+   gra: rejunte (m) · chao: 1 mistura duas escalas, 2 só poças · giro: 1 veio segue o lado maior, 2 sempre deitado */
 const M={
  asphalt:{f:'asphalt_02',m:3.4,nat:1,g:1,chao:1,nor:1.1},
  cobble:{f:'cobblestone_floor_08',m:2.6,nat:1,g:.62,chao:2,nor:1.3},
  brita:{f:'cobblestone_floor_08',m:.85,nat:1,g:.3,chao:2,nor:1.4,ra:.25},
  paralelo:{f:'brick_pavement_02',m:2.4,nat:1,g:1.5,chao:2,nor:1.2},
- concrete:{f:'concrete_wall_008',m:3.6,nat:.35,g:.9,alb:.72},
- laje:{f:'concrete_floor_worn_001',m:3,nat:.2,g:2,alb:.6,chao:1},
- plaster:{f:'painted_plaster_wall',m:3,nat:0,alb:.8,nor:1.2},
- fachada:{f:'painted_plaster_wall',m:3.4,nat:0,alb:.82,nor:1.2},
- reboco:{f:'worn_plaster_wall',m:3,nat:.45,g:1.25,alb:.62,nor:1.2},
- brick:{f:'castle_brick_07',m:2,nat:.8,g:1.05,alb:.6,nor:1.3},
- tijolo:{f:'brick_wall_10',m:2,nat:.55,g:1.9,alb:.5,nor:1.2},
- barro:{f:'sandstone_blocks_04',m:3,nat:.65,g:.72,alb:.8,nor:1.3},
- areia:{f:'sand_01',m:4.2,nat:.75,g:.95,alb:.6,chao:1,nor:1.3},
- entulho:{f:'sand_01',m:1.6,nat:.25,g:.8,alb:.62,nor:1.4},
- grama:{f:'leafy_grass',m:2.8,nat:.8,g:.55,alb:.4,chao:1,nor:1.4},
+ calcada:{f:'concrete_pavement',m:2.6,nat:.75,g:1.35,alb:.6,chao:2,nor:1.2},
+ concrete:{f:'concrete_wall_007',m:3,nat:.4,g:1.05,alb:.72,solto:1,nor:1.2},
+ laje:{f:'concrete_floor_02',m:2.6,nat:.45,g:1.35,alb:.6,chao:1},
+ plaster:{f:'white_plaster_02',m:2.6,nat:.12,g:1.3,alb:.74,nor:1.2,solto:1,casca:.34},
+ fachada:{f:'plastered_wall',m:2,nat:.1,g:.8,alb:.76,nor:1.3,solto:1,casca:.22},
+ reboco:{f:'white_rough_plaster',m:2.6,nat:.4,g:.62,alb:.66,nor:1.2,solto:1,casca:.62},
+ brick:{f:'medieval_red_brick',m:2.2,nat:.72,g:.95,alb:.62,nor:1.3},
+ tijolo:{f:'red_brick',m:1.7,nat:.6,g:.72,alb:.55,nor:1.2},
+ barro:{f:'white_sandstone_blocks_02',m:2.3,nat:.12,g:.62,alb:.74,nor:1.3},
+ areia:{f:'sandy_gravel_02',m:2.8,nat:.45,g:1.15,alb:.62,chao:1,nor:1.3},
+ entulho:{f:'dry_ground_rocks',m:2,nat:.4,g:.85,alb:.6,nor:1.4},
+ grama:{f:'leafy_grass',m:2.8,nat:.6,g:.55,alb:.4,chao:1,nor:1.4},
+ gramado:{f:'leafy_grass',m:1.9,nat:.12,g:.5,alb:.62,chao:1,nor:1.5,ra:.1},
  wood:{f:'wood_planks_grey',m:1.5,nat:.12,g:2,alb:.8,giro:1},
+ siding:{f:'white_planks_clean',m:1.5,nat:.06,g:.9,alb:.86,giro:2,nor:1.5},
  taco:{f:'wood_floor_worn',m:2,nat:.7,g:.8,alb:.6,rm:.9},
  metal:{f:'rusty_metal_02',m:2.6,nat:0,alb:.75,fer:.06,met:.5,rm:1.1,ra:.05},
  paint:{f:'rusty_metal_02',m:3.4,nat:0,alb:.8,fer:.05,met:.15,rm:.75},
  rust:{f:'rusty_metal_02',m:1.7,nat:0,alb:.6,fer:1.3,met:.45,rm:1.35,ra:.1},
- corr:{f:'worn_corrugated_iron',m:2.2,nat:.12,g:1.5,alb:.85,met:.35,nor:1.5},
+ corr:{f:'rusty_painted_metal',m:1.7,nat:0,alb:.8,met:.25,nor:1.3,lasca:1},
  deck:{f:'metal_plate',m:1.25,nat:.1,g:2.4,alb:.62,met:.5,chao:2,nor:1.3},
  borracha:{f:'rubber_tiles',m:2.4,nat:.5,g:2.6,alb:.4,chao:2},
- lona:{f:'painted_plaster_wall',m:5,nat:0,alb:.78,nor:.35,rm:1.1},
- tile:{f:'clay_roof_tiles_02',m:2.6,nat:.6,g:.75,alb:.6,nor:1.4},
+ lona:{f:'plastered_wall',m:5,nat:0,alb:.78,nor:.35,rm:1.1},
+ tile:{f:'roof_09',m:2.6,nat:.5,g:.95,alb:.62,nor:1.4},
+ telhaplana:{f:'grey_roof_01',m:2.4,nat:.45,g:1.3,alb:.62,nor:1.4},
  azulejo:{f:'long_white_tiles',m:1.5,nat:.4,g:.85,alb:.85},
- floor:{f:'concrete_floor_worn_001',m:2.6,nat:0,alb:.6,gra:.5,chao:2,rm:.75}};
-const MED={asphalt_02:[.112,.11,.098],brick_pavement_02:[.085,.071,.057],brick_wall_10:[.067,.042,.031],castle_brick_07:[.195,.092,.046],clay_roof_tiles_02:[.31,.087,.027],cobblestone_floor_08:[.302,.276,.231],concrete_floor_worn_001:[.093,.095,.089],concrete_wall_008:[.266,.238,.162],leafy_grass:[.32,.236,.106],long_white_tiles:[.626,.58,.486],metal_plate:[.049,.034,.012],painted_plaster_wall:[.409,.367,.351],rubber_tiles:[.014,.015,.019],rusty_metal_02:[.413,.289,.136],sand_01:[.381,.307,.162],sandstone_blocks_04:[.563,.379,.216],wood_floor_worn:[.253,.1,.029],wood_planks_grey:[.064,.061,.053],worn_corrugated_iron:[.193,.188,.181],worn_plaster_wall:[.183,.157,.112]};
+ floor:{f:'large_grey_tiles',m:2.4,nat:.3,g:1.1,alb:.62,chao:2,rm:.8}};
+const CASCA='red_brick',CASCA_M=1.7;
+const MED={asphalt_02:[.112,.11,.098],brick_pavement_02:[.085,.071,.057],cobblestone_floor_08:[.302,.276,.231],concrete_floor_02:[.19,.159,.106],concrete_pavement:[.214,.176,.134],concrete_wall_007:[.257,.224,.156],dry_ground_rocks:[.302,.175,.078],grey_roof_01:[.1,.097,.089],large_grey_tiles:[.236,.216,.177],leafy_grass:[.32,.236,.106],long_white_tiles:[.626,.58,.486],medieval_red_brick:[.224,.127,.082],metal_plate:[.049,.034,.012],plastered_wall:[.436,.392,.335],red_brick:[.274,.136,.083],roof_09:[.249,.182,.126],rubber_tiles:[.014,.015,.019],rusty_metal_02:[.413,.289,.136],rusty_painted_metal:[.161,.046,.026],sandy_gravel_02:[.322,.172,.085],white_planks_clean:[.459,.384,.339],white_plaster_02:[.27,.245,.197],white_rough_plaster:[.482,.475,.437],white_sandstone_blocks_02:[.454,.375,.284],wood_floor_worn:[.253,.1,.029],wood_planks_grey:[.064,.061,.053]};
 export const ESC=n=>1/(M[n]?.m||1),GIRO=n=>M[n]?.giro,REAL=n=>n in M;
 /* ---------- carga das fotos ---------- */
 const cache={};let quad=null;
 export function foto(url,srgb,max=1024){const lado=S.tex<=1?Math.min(512,max):max,k=url+lado;return cache[k]||=(async()=>{const b=await(await fetch(url)).blob(),i=await createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none',resizeWidth:lado,resizeHeight:lado,resizeQuality:'medium'}),t=new THREE.Texture(i);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=S.tex;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t})().catch(e=>{delete cache[k];throw e})}
 const TX={};
-export const carregaFotos=nomes=>Promise.all([...new Set(nomes.filter(n=>M[n]).map(n=>M[n].f))].map(async f=>{if(TX[f])return;const p='assets/real/tex/'+f,[d,n,a]=await Promise.all([foto(p+'_d.webp',1),foto(p+'_n.webp'),foto(p+'_a.webp')]);TX[f]={d,n,a}}));
+export const carregaFotos=nomes=>Promise.all([...new Set(nomes.filter(n=>M[n]).flatMap(n=>M[n].casca?[M[n].f,CASCA]:[M[n].f]))].map(async f=>{if(TX[f])return;const p='assets/real/tex/'+f,[d,n,a]=await Promise.all([foto(p+'_d.webp',1),foto(p+'_n.webp'),foto(p+'_a.webp')]);TX[f]={d,n,a}}));
 export const wetU={value:.5},lampU={value:1},snowU={value:0};
 let noiseT=null;
 export function noiseTex(){if(noiseT)return noiseT;const n=256,d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,u=x/n,v=y/n;d[k]=fbm(u,v,4,6)*255;d[k+1]=fbm(u+.5,v+.3,9,5)*255;d[k+2]=vn(u,v,96)*255;d[k+3]=255}noiseT=new THREE.DataTexture(d,n,n);noiseT.wrapS=noiseT.wrapT=THREE.RepeatWrapping;noiseT.magFilter=THREE.LinearFilter;noiseT.minFilter=THREE.LinearMipmapLinearFilter;noiseT.generateMipmaps=true;noiseT.anisotropy=4;noiseT.needsUpdate=true;return noiseT}
 /* um único programa para todos: tinge a foto, suja o rodapé, escorre água, gasta as quinas, molha e neva o chão */
-function surface(m,d){const med=MED[d.f],lu=med[0]*.3+med[1]*.59+med[2]*.11,U={uN:{value:noiseTex()},uWet:wetU,uSn:snowU,uMed:{value:new THREE.Vector4(...med,lu)},uA:{value:new THREE.Vector4(d.nat||0,d.g||1,d.alb||.7,d.fer||0)},uB:{value:new THREE.Vector4(d.met||0,d.rm||1,d.ra||0,d.gra||0)},uChao:{value:d.chao||0}};
+function surface(m,d){const med=MED[d.f],lu=med[0]*.3+med[1]*.59+med[2]*.11,cs=d.casca&&TX[CASCA],U={uN:{value:noiseTex()},uWet:wetU,uSn:snowU,uMed:{value:new THREE.Vector4(...med,lu)},uA:{value:new THREE.Vector4(d.nat||0,d.g||1,d.alb||.7,d.fer||0)},uB:{value:new THREE.Vector4(d.met||0,d.rm||1,d.ra||0,d.gra||0)},uChao:{value:d.chao||0}};
+ if(cs)Object.assign(U,{uC1:{value:cs.d},uC2:{value:cs.n},uCs:{value:new THREE.Vector2(d.casca,d.m/CASCA_M)}});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);comVolume(s,1);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 cor;attribute vec4 ed;varying vec3 vVP,vWN,vCr;varying vec4 vEd;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVP=position;vWN=normal;vCr=cor*cor;vEd=ed;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vVP,vWN,vCr;varying vec4 vEd;uniform sampler2D uN;uniform float uWet,uSn,uChao;uniform vec4 uMed,uA,uB;float gPud=0.,gSn=0.,gFe=0.,gQ=0.;vec3 gOrm,gNt;`).replace('#include <map_fragment>','').replace('#include <color_fragment>',`
+varying vec3 vVP,vWN,vCr;varying vec4 vEd;uniform sampler2D uN;uniform float uWet,uSn,uChao;uniform vec4 uMed,uA,uB;float gPud=0.,gSn=0.,gFe=0.,gQ=0.;vec3 gOrm,gNt;${cs?'uniform sampler2D uC1,uC2;uniform vec2 uCs;':''}`).replace('#include <map_fragment>','').replace('#include <color_fragment>',`
 {vec3 an=abs(vWN);bool top=vWN.y>.6;vec2 q=an.y>.6?vVP.xz:an.x>an.z?vVP.zy:vVP.xy;vec3 a=texture2D(uN,q*.037).rgb,b=texture2D(uN,q*.21+a.rg*.05).rgb;
  vec3 t=texture2D(map,vMapUv).rgb;gOrm=texture2D(roughnessMap,vMapUv).rgb;gNt=texture2D(normalMap,vMapUv).xyz*2.-1.;
  if(uChao>.5&&uChao<1.5){vec2 v2=vec2(vMapUv.y,-vMapUv.x)*.41+.37;float w=smoothstep(.4,.6,b.r);t=mix(t,texture2D(map,v2).rgb,w);gNt.xy*=1.-.5*w;}
+ ${d.solto?'{vec2 v2=vMapUv*.83+vec2(.37,.61);float w=smoothstep(.42,.58,b.g*.6+a.g*.4);vec2 gx=dFdx(v2),gy=dFdy(v2);if(w>.01){t=mix(t,textureGrad(map,v2,gx,gy).rgb,w);gNt.xy=mix(gNt.xy,textureGrad(normalMap,v2,gx,gy).xy*2.-1.,w);}}':''}
  float lt=dot(t,vec3(.3,.59,.11)),lc=max(dot(vCr,vec3(.3,.59,.11)),.004);
- vec3 ting=(uA.w>0.?vec3(clamp(lt/uMed.w,.55,1.5)):t/uMed.rgb)*mix(vec3(lc),vCr,.74)*uA.z,nat=t*uA.y*mix(vec3(1.),vCr/lc,.22)*clamp(sqrt(lc/.3),.45,1.5);vec3 c=mix(ting,nat,uA.x);
+ vec3 ting=(uA.w>0.?vec3(clamp(lt/uMed.w,.55,1.5)):t/uMed.rgb)*mix(vec3(lc),vCr,.64)*uA.z,nat=t*uA.y*mix(vec3(1.),vCr/lc,.22)*clamp(sqrt(lc/.3),.45,1.5);vec3 c=mix(ting,nat,uA.x);
  if(uA.w>0.){float ch=max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b));gFe=smoothstep(.6-uA.w*.42,.86-uA.w*.42,ch+(b.g-.5)*.9*min(uA.w,1.)+(a.r-.5)*.5);c=mix(c,mix(c*.6,t*vec3(.42,.34,.3)*(.6+.5*b.r),.7),gFe);}
- float k=mix(.72,1.18,smoothstep(.25,.75,a.r))*mix(.88,1.1,b.g);k*=mix(1.,gOrm.r,.75);
+ ${d.lasca?'{float ls=1.-smoothstep(.3,.55,(t.r-t.b)/max(t.r,.02));c=mix(vec3(lc),vCr,.64)*uA.z*clamp(lt/uMed.w,.5,1.4);c=mix(c,vec3(.17,.085,.045)*(.6+.8*b.r),ls*.85);}':''}
+ float gCs=0.;${cs?`if(an.y<.5){float q0=texture2D(uN,q*.5).r,md=a.r*.6+b.r*.28+q0*.16+(1.-smoothstep(0.,1.3,vEd.x))*.09+(1.-smoothstep(0.,.35,min(vEd.z,vEd.w)))*.05,th=.82-uCs.x*.38,fw=fwidth(md);gCs=smoothstep(th-fw,th+.012+fw,md);float bo=smoothstep(th-.035,th,md)*(1.-smoothstep(th+.012,th+.075,md));vec2 bv=vMapUv*uCs.y,gx=dFdx(bv),gy=dFdy(bv);if(gCs+bo>.001){vec3 br=textureGrad(uC1,bv,gx,gy).rgb*mix(.62,.9,b.g);c=mix(c*(1.+.16*bo),mix(br,vec3(dot(br,vec3(.33)))*vec3(1.25,1.12,.95),.3),gCs);c*=1.-.5*bo*gCs;gNt=mix(gNt,(textureGrad(uC2,bv,gx,gy).xyz*2.-1.)*vec3(1.4,1.4,1.),gCs);gOrm.g=mix(gOrm.g,.95,gCs);}}`:''}
+ float k=mix(.78,1.14,smoothstep(.25,.75,a.r))*mix(.88,1.1,b.g);k*=mix(1.,gOrm.r,.75);
  if(uB.w>0.){vec2 g=fract(vVP.xz/uB.w);vec2 i=floor(vVP.xz/uB.w);float fw=fwidth(vVP.x)+fwidth(vVP.z),e=min(min(g.x,1.-g.x),min(g.y,1.-g.y))*uB.w,w=.006+fw*.5;float r=top?(1.-smoothstep(w*.6,w*1.4,e))*clamp(.012/w,0.,1.):0.;k*=1.-.55*r;k*=top?.9+.2*fract(sin(dot(i,vec2(12.9,78.2)))*437.5):1.;gOrm.g+=r*.35;}
  if(an.y<.5){float su=1.-smoothstep(0.,.35+.9*a.g,vEd.x);k*=1.-.45*su*(.55+.6*b.g);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.1,.95,.76),su*.4);
   float st=texture2D(uN,vec2(q.x*.41,q.y*.021)).g;k*=mix(1.,.6,smoothstep(.52,.7,st)*(1.-smoothstep(.2,3.6,vEd.y)));}
@@ -73,7 +83,7 @@ varying vec3 vVP,vWN,vCr;varying vec4 vEd;uniform sampler2D uN;uniform float uWe
  vec3 mn=gNt;mn.xy*=normalScale*(1.-gSn*.7);normal=normalize(tbn*mn);
  float p=max(.018,length(vec2(fwidth(vEd.z),fwidth(vEd.y)))*.8),amp=clamp(.018/p*1.6,.15,1.);vec4 f=1.-smoothstep(vec4(0.),vec4(p),vEd);vec3 bd=(T*(f.w-f.z)+B*(f.y-f.x))*amp;normal=normalize(normal+(viewMatrix*vec4(bd,0.)).xyz*.8);
  normal=normalize(mix(normal,nonPerturbedNormal,gPud*.97));vec3 nx=dFdx(normal),ny=dFdy(normal);roughnessFactor=clamp(sqrt(roughnessFactor*roughnessFactor+min(.3,.5*(dot(nx,nx)+dot(ny,ny)))),.07,1.);}`)
- .replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.1;if(any(isnan(outgoingLight)))outgoingLight=vec3(.02);{float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),K=1.;if(mx>K)outgoingLight*=(K+(mx-K)/(1.+(mx-K)*1.3))/mx;}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'sup'}
+ .replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.1;if(any(isnan(outgoingLight)))outgoingLight=vec3(.02);{float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),K=1.;if(mx>K)outgoingLight*=(K+(mx-K)/(1.+(mx-K)*1.3))/mx;}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'sup'+(cs?2:0)+(d.solto?1:0)+(d.lasca?'l':'')}
 /* ---------- folhagem, adesivos e luzes ---------- */
 const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=S.tex;return t};
 // atlas 2×2: ramo de árvore, folha de palmeira, moita de capim, hera

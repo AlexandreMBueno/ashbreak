@@ -5,9 +5,9 @@ import {pecaMeshes,TAM} from './pecas.js';
 export {wetU,lampU,snowU} from './materiais.js';
 /* ---------- construtor de mapas ---------- */
 const col=new THREE.Color(),h2=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
-const E9=[9,9,9,9],TOPO={concrete:'laje',plaster:'laje',fachada:'laje',reboco:'laje',brick:'laje',tijolo:'laje'},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const E9=[9,9,9,9],TOPO={concrete:'laje',plaster:'laje',fachada:'laje',reboco:'laje',siding:'laje',brick:'laje',tijolo:'laje'},V=(x,y,z)=>new THREE.Vector3(x,y,z);
 // acabamento das aberturas conforme o material da parede: [material, cor, largura, saliência]
-const GUARN={plaster:['wood',0xb8ae9c,.09,.035],fachada:['wood',0xd8d0c0,.1,.04],reboco:['wood',0x8a7a66,.09,.035],brick:['concrete',0xa8a296,.14,.05],tijolo:['concrete',0xb0aa9c,.14,.05],barro:['wood',0x6a4a30,.13,.05],metal:['metal',0x3c4248,.08,.05],corr:['metal',0x4a4a48,.08,.05],concrete:['metal',0x4a4c4e,.07,.03],azulejo:['metal',0x5a5c5e,.07,.03]};
+const GUARN={siding:['siding',0xf0ece0,.11,.045],plaster:['wood',0xb8ae9c,.09,.035],fachada:['wood',0xd8d0c0,.1,.04],reboco:['wood',0x8a7a66,.09,.035],brick:['concrete',0xa8a296,.14,.05],tijolo:['concrete',0xb0aa9c,.14,.05],barro:['wood',0x6a4a30,.13,.05],metal:['metal',0x3c4248,.08,.05],corr:['metal',0x4a4a48,.08,.05],concrete:['metal',0x4a4c4e,.07,.03],azulejo:['metal',0x5a5c5e,.07,.03]};
 export class Builder{
  constructor(){this.g={};this.boxes=[];this.lights=[];this.signs=[];this.extra=new THREE.Group();this.fires=[];this.cones=[];this.props={};this.k=1}
  rnd(a=0,b=1){this.k=this.k*16807%2147483647;return a+this.k/2147483647*(b-a)}
@@ -20,7 +20,7 @@ export class Builder{
   if(o.solid!==false)this.boxes.push({x0,y0:y,z0,x1,y1,z1,mat});
   if(o.vis===false)return this;
   const pl=PLANO(mat),sm=!pl&&Math.max(w,h,d)<6&&!o.eh?1:0,ou=sm*h2(x,z+y)*7,ov=sm*h2(z,x-y)*7,eh=o.eh?9:0,bs=h>1.2?0:9,eb=(o.eb||0)+bs,et=o.et||0;
-  const F=(m,vs,n,uv,W,H,hz)=>{const k=pl?1:ESC(m),g=!pl&&GIRO(m)&&W>H*1.15,U=uv.map(([a,b])=>g?[(b+ov)*k,-(a+ou)*k]:[(a+ou)*k,(b+ov)*k]);this.face(m,tint,vs,n,U,pl?null:hz)};
+  const F=(m,vs,n,uv,W,H,hz)=>{const k=pl?1:ESC(m),g=!pl&&n[1]===0&&GIRO(m)===2||!pl&&GIRO(m)===1&&W>H*1.15,U=uv.map(([a,b])=>g?[(b+ov)*k,-(a+ou)*k]:[(a+ou)*k,(b+ov)*k]);this.face(m,tint,vs,n,U,pl?null:hz)};
   const eT=[[d,0,0,w],[d,0,w,0],[0,d,w,0],[0,d,0,w]];
   F(w*d>.5&&TOPO[mat]||mat,[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],[0,1,0],[[x0,-z1],[x1,-z1],[x1,-z0],[x0,-z0]],w,d,eT);
   if(!o.noBottom)F(mat,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,-1,0],[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],w,d,null);
@@ -89,15 +89,15 @@ export class Builder{
   return this}
  room(x0,x1,z0,z1,y,h,mat,tint,o={}){const t=.3;
   this.wall('x',z0+t/2,x0,x1,y,h,t,mat,tint,o.n);this.wall('x',z1-t/2,x0,x1,y,h,t,mat,tint,o.s);this.wall('z',x0+t/2,z0+t,z1-t,y,h,t,mat,tint,o.w);this.wall('z',x1-t/2,z0+t,z1-t,y,h,t,mat,tint,o.e);
-  if(o.roof!==false){const rm=o.roofMat||'concrete',rt=o.roofTint||0x9aa0aa;if(rm==='tile'){this.bb(x0-.15,x1+.15,y+h,y+h+.3,z0-.15,z1+.15,'wood',0x8a7a68);this.telhado(x0,x1,z0,z1,y+h+.3,rt)}else{this.bb(x0-.15,x1+.15,y+h,y+h+.3,z0-.15,z1+.15,rm,rt);if(rm==='corr'){for(const s of[z0-.2,z1+.2])this.viz((x0+x1)/2,y+h+.02,s,x1-x0+.5,.16,.14,'metal',0x5a5c5c)}}
+  if(o.roof!==false){const rm=o.roofMat||'concrete',rt=o.roofTint||0x9aa0aa;if(rm==='tile'||rm==='telhaplana'){this.bb(x0-.15,x1+.15,y+h,y+h+.3,z0-.15,z1+.15,'wood',0x8a7a68);this.telhado(x0,x1,z0,z1,y+h+.3,rt,rm==='tile'?.42:.55,.45,rm)}else{this.bb(x0-.15,x1+.15,y+h,y+h+.3,z0-.15,z1+.15,rm,rt);if(rm==='corr'){for(const s of[z0-.2,z1+.2])this.viz((x0+x1)/2,y+h+.02,s,x1-x0+.5,.16,.14,'metal',0x5a5c5c)}}
    // vigas aparentes
-   const lx=x1-x0>z1-z0,L=lx?x1-x0:z1-z0,n=Math.max(1,Math.round(L/2.6)),vm=rm==='metal'||rm==='corr'||rm==='deck'?'metal':rm==='tile'||mat==='barro'?'wood':'concrete',vc=vm==='wood'?0x5a4432:vm==='metal'?0x5a6066:0x9a958b;for(let i=1;i<n;i++){const p=(lx?x0:z0)+L*i/n;lx?this.viz(p,y+h-.2,(z0+z1)/2,.16,.2,z1-z0-.6,vm,vc):this.viz((x0+x1)/2,y+h-.2,p,x1-x0-.6,.2,.16,vm,vc)}}
+   const lx=x1-x0>z1-z0,L=lx?x1-x0:z1-z0,n=Math.max(1,Math.round(L/2.6)),vm=rm==='metal'||rm==='corr'||rm==='deck'?'metal':rm==='tile'||rm==='telhaplana'||mat==='barro'?'wood':'concrete',vc=vm==='wood'?0x5a4432:vm==='metal'?0x5a6066:0x9a958b;for(let i=1;i<n;i++){const p=(lx?x0:z0)+L*i/n;lx?this.viz(p,y+h-.2,(z0+z1)/2,.16,.2,z1-z0-.6,vm,vc):this.viz((x0+x1)/2,y+h-.2,p,x1-x0-.6,.2,.16,vm,vc)}}
   if(o.floor)this.bb(x0+t,x1-t,y-.02,y+.02,z0+t,z1-t,o.floor,o.floorTint||0xffffff,{solid:false});return this}
  // telhado de quatro águas com beiral
- telhado(x0,x1,z0,z1,y,tint=0xb5603f,k=.42,be=.45){const lx=x1-x0>=z1-z0;x0-=be;x1+=be;z0-=be;z1+=be;const m=Math.min(x1-x0,z1-z0)/2,h=m*k,Y=y+h,cx=(x0+x1)/2,cz=(z0+z1)/2,A=[x0,y,z1],B=[x1,y,z1],C=[x1,y,z0],D=[x0,y,z0],p=lx?[x0+m,Y,cz]:[cx,Y,z0+m],q=lx?[x1-m,Y,cz]:[cx,Y,z1-m],T=(a,b,c,d)=>{// face com o veio subindo a água
-   const a3=V(...a),u=V(...b).sub(a3),uw=u.length();u.normalize();const mid=V(...c).add(V(...d)).multiplyScalar(.5),v=mid.sub(a3);v.addScaledVector(u,-v.dot(u));const vh=v.length();v.normalize();const n=u.clone().cross(v),e=ESC('tile'),uv=[a,b,c,d].map(P=>{const w=V(...P).sub(a3);return[w.dot(u)*e,w.dot(v)*e]});this.face('tile',tint,[a,b,c,d],[n.x,n.y,n.z],uv,null)};
+ telhado(x0,x1,z0,z1,y,tint=0xb5603f,k=.42,be=.45,tm='tile'){const lx=x1-x0>=z1-z0;x0-=be;x1+=be;z0-=be;z1+=be;const m=Math.min(x1-x0,z1-z0)/2,h=m*k,Y=y+h,cx=(x0+x1)/2,cz=(z0+z1)/2,A=[x0,y,z1],B=[x1,y,z1],C=[x1,y,z0],D=[x0,y,z0],p=lx?[x0+m,Y,cz]:[cx,Y,z0+m],q=lx?[x1-m,Y,cz]:[cx,Y,z1-m],T=(a,b,c,d)=>{// face com o veio subindo a água
+   const a3=V(...a),u=V(...b).sub(a3),uw=u.length();u.normalize();const mid=V(...c).add(V(...d)).multiplyScalar(.5),v=mid.sub(a3);v.addScaledVector(u,-v.dot(u));const vh=v.length();v.normalize();const n=u.clone().cross(v),e=ESC(tm),uv=[a,b,c,d].map(P=>{const w=V(...P).sub(a3);return[w.dot(u)*e,w.dot(v)*e]});this.face(tm,tint,[a,b,c,d],[n.x,n.y,n.z],uv,null)};
   if(lx){T(A,B,q,p);T(C,D,p,q);T(B,C,q,q);T(D,A,p,p)}else{T(B,C,p,q);T(D,A,q,p);T(A,B,q,q);T(C,D,p,p)}
-  for(const[a,b]of[[p,q],[A,lx?p:q],[B,q],[C,lx?q:p],[D,p]])this.cano([a[0],a[1]+.02,a[2]],[b[0],b[1]+.02,b[2]],.1,'tile',tint,7);
+  for(const[a,b]of[[p,q],[A,lx?p:q],[B,q],[C,lx?q:p],[D,p]])this.cano([a[0],a[1]+.02,a[2]],[b[0],b[1]+.02,b[2]],.1,tm,tint,7);
   this.viz(cx,y-.1,z0+.03,x1-x0,.12,.05,'wood',0x5a4634);this.viz(cx,y-.1,z1-.03,x1-x0,.12,.05,'wood',0x5a4634);this.viz(x0+.03,y-.1,cz,.05,.12,z1-z0,'wood',0x5a4634);this.viz(x1-.03,y-.1,cz,.05,.12,z1-z0,'wood',0x5a4634);return this}
  sign(text,x,y,z,ry,w,h,color,o={}){
   const c=document.createElement('canvas');c.width=512;c.height=Math.max(64,Math.round(512*h/w));const k=c.getContext('2d');if(o.bg){k.fillStyle=o.bg;k.fillRect(0,0,c.width,c.height)}

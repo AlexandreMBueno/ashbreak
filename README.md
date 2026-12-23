@@ -1,18 +1,12 @@
 # ASHBREAK
 
+![ASHBREAK](assets/mapas/capa.jpg)
+
+**▶ Jogar: https://alexandrembueno.github.io/ashbreak/**
+
+Abra no computador, com teclado e mouse, no Chrome ou no Edge. Não precisa instalar nada.
+
 FPS original de navegador com clima pós-apocalíptico: partidas em equipe com bots, zonas para dominar e rodadas táticas sem renascer. Mapas, personagens, sons e trilha foram criados para este jogo. As armas, as texturas e parte dos objetos usam modelos e fotos de licença livre, listados em [Créditos](#créditos).
-
-**Jogar:** <https://alexandrembueno.github.io/ashbreak/> (Chrome ou Edge no computador)
-
-## Rodar
-
-Precisa de Node.js e de um navegador com WebGL 2. Não há etapa de instalação nem de build.
-
-```bash
-node server.js
-```
-
-Depois abra <http://localhost:5188>.
 
 ## O que tem
 
@@ -49,22 +43,9 @@ Depois abra <http://localhost:5188>.
 | Inspecionar / placar | I / Tab |
 | Pausa e voltar das opções | Esc |
 
-## Refazer corpos e empunhaduras
+## Se ficar lento
 
-Só é preciso para mudar o formato dos personagens ou das armas. Rode `npm install` uma vez e depois:
-
-```bash
-node tools/esculpir.mjs
-node tools/pegar.mjs
-```
-
-O primeiro esculpe os corpos em `assets/corpo/`. O segundo calcula onde cada dedo toca em cada arma.
-
-`tools/pecas.mjs` junta e simplifica os objetos 3D em `assets/real/obj/`.
-
-## Publicação
-
-Cada envio para `main` publica o jogo no GitHub Pages por `.github/workflows/pages.yml`.
+Em **Configurações**, baixe a qualidade gráfica e deixe a resolução dinâmica ligada. Em notebooks com duas placas de vídeo, confira se o navegador está usando a dedicada.
 
 ## Créditos
 

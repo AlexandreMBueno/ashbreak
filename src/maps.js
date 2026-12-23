@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {Builder} from './world.js';
 import {wreck,rubble,rebar,bus,barrel,ruin,seed,rr,predio,barreira,pneus,sacos,carroCoberto} from './props.js';
 import {forte,embaixada,metro} from './mapas2.js';
+import {estudio} from './mapas3.js';
 const NEON=[0xc8324a,0x3a9ab0,0xffa53a,0x7ab05a,0x8a4bd8,0xe0692e];
 /* casario: sobrados coloniais com telhado de barro */
 export const facade=(b,x0,x1,z0,z1,h,tint,face,seed)=>predio(b,x0,x1,z0,z1,h,face,{colonial:1,seed:seed+1,tint,mat:seed%4===2?'reboco':'plaster',acesa:.42});
@@ -17,7 +18,7 @@ export const palm=(b,x,z,y,h=6)=>b.palmeira(x,z,y,h);
 function speaker(b,x,y,z,s,face){b.box(x,y,z,s,s,.8,'metal',0x1b1e26);b.geo(new THREE.CylinderGeometry(s*.36,s*.36,.06,20),x,y+s/2,z+face*.42,'metal',0x565c6b,Math.PI/2);b.geo(new THREE.TorusGeometry(s*.38,.035,6,24),x,y+s/2,z+face*.45,'ledFlick',0xffffff)}
 
 function candeia(){const b=new Builder();
- b.bb(-39,39,-1,0,-31,31,'cobble',0x8d93a8);
+ b.bb(-39,39,-1,0,-31,31,'cobble',0x9c9890);
  // perímetro: casario colorido
  const cs=[0xe8a04c,0x4fa3a5,0xd9626b,0xe9d27a,0x7d8fd1,0x8cc084,0xd48bb8];let k=0;
  for(let x=-39;x<39;x+=9.75){facade(b,x,x+9.6,29,33,k%2?7.6:5.2,cs[k%7],'-z',k);k++}for(let x=-39;x<2;x+=10.3){facade(b,x,x+10.1,-34,-30,k%2?7.8:5.6,cs[k%7],'+z',k);k++}
@@ -151,4 +152,6 @@ export const MAPS={
  embaixada:{name:'Embaixada 47',sub:'Cômodo por cômodo',desc:'Casa oficial cercada, com viaturas na porta. Dois andares de salas, janelas para invadir, sacada, escada de incêndio e jardim.',make:embaixada,css:'linear-gradient(135deg,#7a3030,#2a3350 50%,#12161f)',
   sky:{top:0x070b14,hor:0x1f2632,glow:0x2a2830,sunDir:[-.4,.6,-.4],sunColor:0xa8c0f0,stars:.4,clouds:.9},wet:.9,mist:.9,sun:1.1,hemi:[0x6c7a94,0x3a3c38,1.15],fog:0x171c25,fogD:.02,env:.6,weather:'drizzle',amb:'cidade',piso:'concrete',grade:[.99,1,1.05]},
  metro:{name:'Estação Meridiano',sub:'Última parada',desc:'Metrô com o teto desabado. Vagões abertos para atravessar por dentro, plataformas, mezaninos nas duas pontas e uma passarela no meio.',make:metro,css:'linear-gradient(135deg,#c8a02a,#4a4f55 45%,#15171a)',
-  sky:{top:0x0a0d14,hor:0x20262f,glow:0x22262c,sunDir:[.15,.9,.2],sunColor:0xb4c8ea,stars:.6,clouds:.8},wet:.6,mist:1,sun:1.6,hemi:[0x98a0aa,0x5a5850,2.1],fog:0x191b1e,fogD:.018,env:.6,weather:null,amb:'metro',piso:'concrete',grade:[1.01,1,1]}};
+  sky:{top:0x0a0d14,hor:0x20262f,glow:0x22262c,sunDir:[.15,.9,.2],sunColor:0xb4c8ea,stars:.6,clouds:.8},wet:.6,mist:1,sun:1.6,hemi:[0x98a0aa,0x5a5850,2.1],fog:0x191b1e,fogD:.018,env:.6,weather:null,amb:'metro',piso:'concrete',grade:[1.01,1,1]},
+ estudio:{name:'Estúdio 9',sub:'Rua de mentira',desc:'Rua de subúrbio cenográfica num estúdio de TV abandonado. Duas casas, lanchonete e galpão de filmagem em volta de um cruzamento. O menor mapa: combate o tempo todo.',make:estudio,css:'linear-gradient(135deg,#8ac0c8,#d89a80 50%,#5a6a4a)',
+  sky:{top:0x0a1220,hor:0x26303c,glow:0x2c2a2c,sunDir:[.45,.7,.4],sunColor:0xb8ccf0,stars:1,clouds:.4},wet:.15,mist:.4,sun:1.3,hemi:[0x74809a,0x4a4638,1.1],fog:0x1a2028,fogD:.014,env:.6,weather:null,amb:'cidade',piso:'grama',grade:[1.03,1.01,.97]}};

@@ -8,4 +8,4 @@ http.createServer((q,r)=>{
   if(f.endsWith(path.sep)||f===root)f=path.join(f,'index.html');
   fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end('404')}
     r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Cache-Control':'no-cache'});r.end(d)});
-}).listen(port,'127.0.0.1',()=>console.log('GRIDFALL em http://localhost:'+port));
+}).listen(port,'127.0.0.1',()=>console.log('ASHBREAK em http://localhost:'+port));

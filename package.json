@@ -1,1 +1,1 @@
-{"name":"gridfall","version":"1.0.0","private":true,"description":"FPS original de navegador: você contra 5 bots mascarados","scripts":{"start":"node server.js"},"devDependencies":{"meshoptimizer":"^1.3.0","three":"0.170.0"}}
+{"name":"ashbreak","version":"1.0.0","private":true,"description":"FPS original de navegador, em equipe ou sozinho contra bots","scripts":{"start":"node server.js"},"devDependencies":{"meshoptimizer":"^1.3.0","three":"0.170.0"}}

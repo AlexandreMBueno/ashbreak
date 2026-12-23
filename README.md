@@ -2,7 +2,7 @@
 
 [![ASHBREAK](assets/capa.jpg)](https://alexandrembueno.github.io/ashbreak/)
 
-**[▶ Jogar no navegador](https://alexandrembueno.github.io/ashbreak/)**
+**[▶ Jogar](https://alexandrembueno.github.io/ashbreak/)**
 
 FPS em um mundo pós-apocalíptico, inspirado nos clássicos de tiro. Jogue em equipe ou sozinho contra bots, em seis mapas com hora do dia e clima à sua escolha. São dez operadores, cada um com sua habilidade, e onze armas para montar com miras, carregadores e skins.
 

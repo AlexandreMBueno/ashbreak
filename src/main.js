@@ -63,7 +63,7 @@ G.ui=new UI({start,map:()=>loading('Montando '+MAPS[S.map].name+'…',async()=>l
 /* ---- entrada ---- */
 const codeTo=c=>Object.keys(S.keys).find(k=>S.keys[k]===c);
 // Esc volta um passo: opção → menu de pausa → jogo; no menu principal, volta para Jogar
-addEventListener('keydown',e=>{if(e.code!=='Escape'||e.repeat||e.defaultPrevented)return;if(G.state==='menu'&&$('load').hidden&&G.ui.tab!=='jogar'){G.audio.ui();G.ui.show('jogar')}else if(G.state==='pausa'&&G.ui.esc){G.audio.ui();G.ui.esc()}else if(G.state==='jogo'&&TEST)pause()});
+addEventListener('keydown',e=>{if(e.code!=='Escape'||e.repeat||e.defaultPrevented)return;if(G.state==='menu'&&$('load').hidden&&G.ui.tab!=='jogar'){G.audio.ui();G.ui.show('jogar')}else if(G.state==='pausa'&&G.ui.esc){G.audio.ui();G.ui.esc()}else if(G.state==='jogo'){if(TEST)pause();else if(document.pointerLockElement)document.exitPointerLock()}}); // em tela cheia o Esc chega aqui: soltar o mouse pausa
 addEventListener('keydown',e=>{if(G.state!=='jogo')return;const k=codeTo(e.code);if(k||['Tab','Space'].includes(e.code))e.preventDefault();if(!k||e.repeat)return;if(k==='arsenal'){G.arsenal();return}G.player.keys[k]=true;G.player.key(k,true)});
 addEventListener('keyup',e=>{const k=codeTo(e.code);if(!k||!G.player)return;G.player.keys[k]=false;if(G.state==='jogo')G.player.key(k,false)});
 addEventListener('mousedown',e=>{if(G.state!=='jogo')return;if(!document.pointerLockElement&&!TEST){lock();return}if(e.button===2&&S.adsToggle)G.player.mb[2]=!G.player.mb[2];else G.player.mb[e.button]=true});addEventListener('mouseup',e=>{if(G.player&&!(e.button===2&&S.adsToggle))G.player.mb[e.button]=false});

@@ -1,6 +1,6 @@
 # ASHBREAK
 
-[![ASHBREAK](assets/mapas/capa.jpg)](https://alexandrembueno.github.io/ashbreak/)
+[![ASHBREAK](assets/capa.jpg)](https://alexandrembueno.github.io/ashbreak/)
 
 **[▶ Jogar no navegador](https://alexandrembueno.github.io/ashbreak/)**
 

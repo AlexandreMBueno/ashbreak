@@ -50,7 +50,7 @@ const SOLTA=[[.15,.3,.25,0],[.35,.5,.3,0],[.4,.55,.35,0],[.45,.6,.35,0],[.5,.6,.
 /* Medidas da pose de repouso usadas pela cinemática */
 const O_T=V(0,.10,0),O_C=V(0,.17,0),O_N=V(0,.275,.012),CL={L:V(-.03,.235,0),R:V(.03,.235,0)},SH={L:V(-.155,-.015,.005),R:V(.155,-.015,.005)},LT=.43,LS=.42,ANK=REST.ank.y;
 // coronha encostada no ombro: ponto da arma que toca o corpo
-const BUTT={brasa:[0,-.005,.282],kova:[0,-.05,.352],vespa:[0,.0,.286],trovao:[0,-.045,.35],garoa:[0,-.045,.35],jequi:[0,-.025,.32]};
+const BUTT={brasa:[0,-.005,.282],kova:[0,-.05,.352],vespa:[0,.0,.286],trovao:[0,-.045,.35],garoa:[0,-.045,.35],jequi:[0,-.025,.32],caiman:[0,-.02,.29],sabia:[0,-.02,.29],mako:[0,0,.282]};
 export class Character{
  constructor(op,skin,weapon,wskin){this.op=op;this.lens=new THREE.MeshBasicMaterial();this.lensC=new THREE.Color(OPS[op].led);const M=matsFor(op,skin,this.lens);this.root=new THREE.Group();const S=this.S=makeSkeleton(),B=this.B=S.B,L=body(op);this.root.add(B.hips);
   this.perto=skinned(L.corpo,M,S,this.root);this.longe=skinned(L.longe,M,S,this.root);for(const m of this.longe)m.visible=false;this.lod=0;this.face('ok');
@@ -68,7 +68,7 @@ export class Character{
  update(dt,s){
   const D=this,B=D.B;if(G.cam&&G.world&&s.wx!==undefined){const d=G.cam.position.distanceTo(D.root.position)*G.cam.fov/60;D.setLod(d>(D.lod?12:14)?1:0)}
   if(D.dead>0){D.dead+=dt;D.rag?.update(dt,D);D.cape(dt,0,0,0,0);return}
-  D.spd=damp(D.spd,s.speed||0,14,dt);D.crouch=damp(D.crouch,s.crouch||0,11,dt);D.air=damp(D.air,s.air?1:0,s.air?12:18,dt);D.sl=damp(D.sl,s.slide?1:0,11,dt);D.mn=damp(D.mn,s.mant!==undefined?1:0,16,dt);D.aw=damp(D.aw,s.armed===false&&D.spd>1.2&&!D.M.busy?0:1,9,dt);
+  D.spd=damp(D.spd,s.speed||0,14,dt);D.crouch=damp(D.crouch,s.crouch||0,11,dt);D.air=damp(D.air,s.air?1:0,s.air?12:18,dt);D.le=damp(D.le||0,s.lean||0,10,dt);D.sl=damp(D.sl,s.slide?1:0,11,dt);D.mn=damp(D.mn,s.mant!==undefined?1:0,16,dt);D.aw=damp(D.aw,s.armed===false&&D.spd>1.2&&!D.M.busy?0:1,9,dt);
   const v=D.spd,run=clamp((v-1.5)/4,0,1),c=D.crouch*(1-D.sl),w=smooth(.25,1.1,v)*(1-D.air)*(1-D.sl)*(1-D.mn),L=lerp(.5,1.02,clamp(v/5.6,0,1))*(1-c*.25),duty=lerp(.62,.38,run),Pi=!!D.info.pistol;
   // direção do passo no espaço do corpo
   {const x=s.side||0,z=-(s.fwd||0),l=Math.hypot(x,z);if(l>.2&&v>.3){D.md[0]=damp(D.md[0],x/l,12,dt);D.md[1]=damp(D.md[1],z/l,12,dt)}}
@@ -83,15 +83,15 @@ export class Character{
   B.hips.quaternion.setFromEuler(eu.set(hx,tw+base*.62*(1-w*.5)+sg*.1*w,clamp(-D.ln[0]*.006,-.1,.1)+sg*.03*w,'YXZ'));
   // tronco: metade da curva na lombar, metade no peito
   const p=clamp(s.pitch||0,-1.2,1.2),qH=B.hips.quaternion,qC=D.qC??=Q(),pT=D.pT??=V(),pC=D.pC??=V();
-  qC.setFromEuler(eu.set(p*.5-.07-run*.13*w*(D.md[1]<0?1:-.3)-c*.2-D.sl*.05-D.mn*.2+br+D.fr[0]*.32,base-sg*.09*w+D.fr[1]*.2,D.fr[2]*.32,'YXZ'));
+  qC.setFromEuler(eu.set(p*.5-.07-run*.13*w*(D.md[1]<0?1:-.3)-c*.2-D.sl*.05-D.mn*.2+br+D.fr[0]*.32,base-sg*.09*w+D.fr[1]*.2,D.fr[2]*.32+D.le*.36,'YXZ'));
   q2.copy(qH).invert().multiply(qC);B.torso.quaternion.identity().slerp(q2,.45);B.chest.quaternion.copy(q.copy(B.torso.quaternion).invert()).multiply(q2);
   pT.copy(O_T).applyQuaternion(qH).add(B.hips.position);pC.copy(O_C).applyQuaternion(q.copy(qH).multiply(B.torso.quaternion)).add(pT);
   // cabeça olha para onde a arma aponta e encosta o rosto na coronha
-  q2.setFromEuler(eu.set(p*.92-.05*W+D.fr[0]*.35,sg*.03*w+D.fr[1]*.3,(Pi?0:-.13*W)+D.fr[2]*.4,'YXZ'));q3.copy(qC).invert().multiply(q2);B.neck.quaternion.identity().slerp(q3,.45);B.head.quaternion.copy(q.copy(B.neck.quaternion).invert()).multiply(q3);
+  q2.setFromEuler(eu.set(p*.92-.05*W+D.fr[0]*.35,sg*.03*w+D.fr[1]*.3,(Pi?0:-.13*W)+D.fr[2]*.4+D.le*.3,'YXZ'));q3.copy(qC).invert().multiply(q2);B.neck.quaternion.identity().slerp(q3,.45);B.head.quaternion.copy(q.copy(B.neck.quaternion).invert()).multiply(q3);
   D.pernas(dt,s,{v,run,c,w,L,duty,rate,hy,vx,vz});
   // arma: apoiada no ombro, em prontidão baixa ou recolhida na escalada
   D.recoil=damp(D.recoil,0,14,dt);const M=D.M;if(D.rn&&M.busy&&M.t>=1){if(--D.rn>0)M.start('cartucho',D.rd);else M.stop()}M.update(dt);const T=M.T,H=D.hold,wq=H.quaternion,wp=H.position,b=BUTT[D.wid],k3=.62;
-  q2.setFromEuler(eu.set(p+D.recoil*.05+T[0]*k3+D.fr[0]*.2,T[1]*k3+sg*.012*w,T[2]*k3,'YXZ'));
+  q2.setFromEuler(eu.set(p+D.recoil*.05+T[0]*k3+D.fr[0]*.2,T[1]*k3+sg*.012*w,T[2]*k3+D.le*.3,'YXZ'));
   if(Pi)t1.set(.0,.235,-.40).applyQuaternion(q.setFromEuler(eu.set(p*.85,0,0))).add(t2.copy(pC)).add(t3.set(T[3],T[4],T[5]+D.recoil*.03));else{t1.set(.128,.205,-.112).applyQuaternion(qC).add(pC);t1.sub(t2.set(...b).applyQuaternion(q2)).add(t3.set(T[3]*.5,T[4],T[5]*.5+D.recoil*.022))}
   wp.copy(t1);wq.copy(q2);
   if(W<.999){const r=1-W,m=D.mn;q3.copy(qC).multiply(q.setFromEuler(eu.set(lerp(-.52,.7,m)+Math.abs(sg)*.03*run,lerp(Pi?.25:.72,.1,m)+sg*.07*w,lerp(.12,-.35,m),'YXZ')));t2.set(lerp(Pi?.06:.1,.2,m),lerp(Pi?.02:.03,.02,m)+cw*.012*run*w,lerp(Pi?-.3:-.24,-.2,m)).applyQuaternion(qC).add(pC);wp.lerp(t2,smooth(0,1,r));wq.slerp(q3,smooth(0,1,r))}

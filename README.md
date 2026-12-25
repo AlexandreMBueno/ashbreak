@@ -4,7 +4,7 @@
 
 **[▶ Jogar](https://alexandrembueno.github.io/ashbreak/)**
 
-FPS em um mundo pós-apocalíptico, inspirado nos clássicos de tiro. Jogue em equipe ou sozinho contra bots, em sete mapas com hora do dia e clima à sua escolha. São dez operadores, cada um com sua habilidade, e onze armas para montar com miras, carregadores e skins.
+O mundo acabou, mas a guerra não. Em avenidas mortas, num cargueiro no meio do temporal e numa estação de metrô com o teto desabado, ainda há quem lute pelo que sobrou. Escolha seu operador, monte sua arma e entre atirando: ao lado do esquadrão, tomando zonas e vencendo rodadas, ou sozinho contra todos. Entre a neblina e os carros em chamas, quem fica parado vira alvo.
 
 Feito testando os modelos mais novos da OpenAI e da Anthropic.
 
